@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El reto de las 12 uvas · PS2</title>
+<style>
+:root{--bg:#0f172a;--panel:#111c34;--card:#1e293b;--edge:#475569;--tx:#f1f5f9;--mut:#a3b1c6;--oro:#facc15;--ver:#22c55e;--rojo:#ef4444;--azul:#38bdf8;--nar:#fb923c}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--tx);font:17px/1.45 "Segoe UI",system-ui,sans-serif;background-image:radial-gradient(#33415c 1.5px,transparent 2px),radial-gradient(#2a3752 2px,transparent 2.5px);background-size:130px 170px,210px 190px;background-position:20px 30px,90px 110px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.barra{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 20px;background:#0b1224;border-bottom:1px solid var(--edge)}
+.barra b{font-size:18px}
+.pasos{display:flex;gap:6px;margin-right:auto}
+.pasos span{padding:3px 12px;border-radius:20px;border:1px solid var(--edge);color:var(--mut);font-size:15px}
+.pasos .on{background:#1d4ed8;border-color:var(--azul);color:#fff;font-weight:600}
+.ficha{border:2px solid var(--oro);color:var(--oro);border-radius:10px;padding:3px 14px;font-weight:700;font-variant-numeric:tabular-nums}
+.ficha.t{border-color:var(--ver);color:#4ade80}
+main{max-width:1280px;margin:0 auto;padding:16px 20px 30px}
+h1,h2{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:46px;font-weight:800}h2{font-size:26px}
+.sub{color:var(--mut);margin:4px 0 12px}
+.centro{text-align:center;max-width:860px;margin:4vh auto 0}
+.btn{border:2px solid var(--ver);background:#155e2d;border-radius:12px;padding:10px 26px;font-weight:700;font-size:19px}
+.btn:hover{background:#1b7a3a}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.n{border-color:var(--nar);background:#9a480a}.btn.n:hover{background:#b8590f}
+.btn.s{border-color:var(--edge);background:var(--card);font-size:16px;padding:7px 16px;font-weight:600}.btn.s:hover{background:#2b3a52}
+.campo{background:var(--card);border:2px solid var(--azul);border-radius:10px;padding:10px 14px;width:100%;max-width:380px}
+.fila3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.tar{background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:14px}
+.tar b{display:block;font-size:22px}
+.dos{display:grid;grid-template-columns:1.12fr 1fr;gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.panel h3{margin:0 0 8px;font-size:15px;color:var(--mut);font-weight:600}
+.linea{display:flex;align-items:center;gap:8px;min-height:42px}
+.linea i{font:normal 14px Consolas,monospace;color:#8090a8;width:18px;text-align:right;flex:none}
+.linea.mal i{color:#fff;background:var(--rojo);border-radius:4px}
+.hueco{flex:1;min-height:38px;border:2px dashed #64748b;border-radius:8px;background:#0a1020;min-width:0}
+.hueco.lleno{border-color:transparent;background:none}
+.hueco.sobre,.pila.sobre{border-color:var(--oro);background:#26324a}
+.blq{display:inline-block;max-width:100%;text-align:left;font:600 17px/1.25 Consolas,"Courier New",monospace;color:#fff;border:2px solid;border-radius:7px;padding:6px 12px;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:none;user-select:none}
+.c-p{background:#15803d;border-color:#4ade80}.c-i{background:#7e3ab4;border-color:#c084fc}.c-v{background:#1d64c8;border-color:#7cb8ff}
+.c-c{background:#a34a07;border-color:#fdba74}.c-f{background:#0f6b64;border-color:#5eead4}
+.largo .linea{min-height:35px}.largo .hueco{min-height:33px}.largo .blq{font-size:16px;padding:4px 10px}
+.sg{display:flex;gap:4px;flex:none}.sg button{width:34px;height:30px;border:1px solid var(--edge);border-radius:6px;background:var(--card);font-size:14px;padding:0}.sg button:hover{background:#2b3a52}.sg button:disabled{opacity:.3;cursor:not-allowed}
+.niv{display:flex;flex-direction:column;gap:8px;text-align:left}.niv .btn{margin-top:auto}
+.fijo{opacity:.82;border-style:solid;filter:saturate(.45)}
+button.blq{cursor:grab}
+.vuela{position:fixed;z-index:50;pointer-events:none;box-shadow:0 8px 24px #000a;border-color:#fff}
+.pila{display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;min-height:90px;border:2px dashed transparent;border-radius:8px;padding:2px}
+.cons{background:#020617;border:1px solid var(--edge);border-radius:8px;padding:8px 12px;font:16px/1.5 Consolas,"Courier New",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#res .cons{max-height:300px;overflow:auto}.cons .u{color:#7dd3fc}.cons .e{color:#fca5a5}
+.cons form{display:inline}.cons input{background:#0f172a;border:1px solid var(--azul);border-radius:4px;padding:1px 8px;width:200px;max-width:100%;color:#7dd3fc}
+.msg{border:2px solid;border-radius:10px;padding:9px 14px;margin-top:10px}
+.msg.ok{background:#14532d;border-color:var(--ver)}.msg.no{background:#641c1c;border-color:var(--rojo)}.msg.av{background:#3b2f0a;border-color:var(--oro)}
+.msg pre{font:15px/1.4 Consolas,monospace;margin:4px 0 0;white-space:pre-wrap}
+.acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.rosco{position:relative;width:min(430px,100%);aspect-ratio:1;margin:0 auto}
+.rosco span{position:absolute;width:15.5%;height:15.5%;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;border:2px solid var(--edge);background:var(--card);font-weight:700;font-size:21px}
+.rosco .act{background:#1d4ed8;border-color:#fff}.rosco .pend{background:#9a480a;border-color:var(--nar)}.rosco .ok{background:#155e2d;border-color:var(--ver)}.rosco .mal{background:#7f1d1d;border-color:var(--rojo)}
+.rosco svg{width:72%}
+.rosco div{position:absolute;inset:32%;display:grid;place-content:center;text-align:center}
+.rosco strong{font-size:50px;line-height:1;font-variant-numeric:tabular-nums}
+.cod{background:#020617;border:1px solid var(--edge);border-radius:10px;padding:14px 18px;font:24px/1.5 Consolas,monospace;margin:10px 0 14px;white-space:pre-wrap;min-height:64px}
+canvas{display:block;width:100%;max-width:calc((100vh - 190px)*1.6);min-width:300px;margin:0 auto;border:1px solid var(--edge);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-variant-numeric:tabular-nums}
+td,th{padding:7px 12px;border-bottom:1px solid #334155;text-align:left}td:nth-child(n+2),th:nth-child(n+2){text-align:right}
+.tot td{font-size:24px;font-weight:800;color:var(--oro);border:0}
+.tac{display:flex;justify-content:center;gap:14px;margin-top:10px}
+.tac button{width:120px;height:52px;font-size:24px}
+@media (max-width:820px){.dos,.fila3{grid-template-columns:1fr}h1{font-size:34px}}
+/* Navidad */
+#nieve,#fiesta{position:fixed;inset:0;width:100%;height:100%;max-width:none;min-width:0;margin:0;border:0;border-radius:0;background:none;pointer-events:none}
+#nieve{z-index:-1}#fiesta{z-index:40}
+#luces{position:relative;height:0;z-index:2;pointer-events:none}
+#luces svg{position:absolute;top:-2px;left:0;width:100%;height:24px;display:block}
+#luces ellipse{animation:luz 2.4s ease-in-out infinite}#luces ellipse:nth-of-type(3n+1){animation-delay:-.8s}#luces ellipse:nth-of-type(3n+2){animation-delay:-1.6s}
+@keyframes luz{0%,100%{opacity:1}50%{opacity:.4}}
+main{padding-top:28px}
+.rosco svg.torre{position:absolute;inset:0;width:100%;height:100%}
+.torre .camp{transform-origin:50px 22.5px}.torre .camp.toca{animation:toca 1.1s ease-in-out}
+@keyframes toca{0%,100%{transform:rotate(0)}15%,55%{transform:rotate(24deg)}35%,75%{transform:rotate(-24deg)}}
+@media (prefers-reduced-motion:reduce){#luces ellipse,.torre .camp.toca{animation:none}}
+/* pruebas especiales */
+.caja4{display:grid;grid-template-columns:1fr 1fr;gap:12px}.caja4 pre{margin:6px 0 10px;font:600 16px/1.45 Consolas,monospace;white-space:pre-wrap;min-height:93px}
+.caja4 input{width:64px;height:46px;text-align:center;font:700 26px Consolas,monospace;background:#0a1020;border:2px solid var(--azul);border-radius:8px}
+.caja4 input:disabled{opacity:.8}.fuerte{display:block;width:min(350px,100%);margin:0 auto}.fuerte .puerta{transition:transform .9s;transform-origin:40px 0}.fuerte.abre .puerta{transform:scaleX(.16)}
+.fuerte .rueda{transition:transform .5s;transform-origin:150px 176px}
+.mapa{display:block;width:100%;max-height:min(400px,56vh)}.mapa .tri{transition:transform .22s linear}.ord{display:flex;flex-wrap:wrap;gap:8px}.ord .blq{cursor:pointer}.ord .blq:disabled{opacity:.35;cursor:not-allowed}
+.orden{display:flex;align-items:center;gap:6px;min-height:36px;border-radius:6px;padding:1px 4px}.orden.va{background:#3b4a1d}.orden .blq{font-size:16px;padding:3px 10px}.orden select{font:600 16px Consolas,monospace;background:#0a1020;color:#fff;border:1px solid #fdba74;border-radius:4px}
+.traza{font:18px/1.75 Consolas,monospace}.traza div{padding:0 8px;border-radius:5px;white-space:pre-wrap;min-height:1.75em}.traza i{font-style:normal;color:#8090a8;display:inline-block;width:26px;font-size:14px}.traza .va{background:#4d3f09;outline:1px solid var(--oro)}
+.vars{display:flex;flex-wrap:wrap;gap:10px}.vars>div{background:#0a1020;border:2px solid var(--edge);border-radius:10px;padding:6px 14px;min-width:84px;text-align:center}.vars b{display:block;font:700 26px/1.3 Consolas,monospace}.vars .no{opacity:.45;border-style:dashed}.vars .cam{border-color:var(--ver)}
+@media (max-width:520px){.caja4{grid-template-columns:1fr}.caja4 pre{min-height:0}}
+/* ventanas y archivos */
+.vent{background:#f0f0f0;color:#111;border:1px solid #64748b;border-radius:8px 8px 4px 4px;overflow:hidden;max-width:440px;margin:10px auto 0;font:16px "Segoe UI",sans-serif;box-shadow:0 6px 18px #0007}.vent>b{display:block;background:#fff;padding:5px 12px;font-weight:400;font-size:14px;border-bottom:1px solid #d4d4d8}.vent>div{padding:14px;min-height:70px}
+.lV,.lH{display:flex;gap:10px;flex:1;align-items:center;justify-content:space-around;min-width:0}.lV{flex-direction:column}.lV>.lH{width:100%}.vent button{background:#e1e1e1;border:1px solid #8a8a8a;border-radius:4px;padding:5px 18px;color:#111}.vent button:hover{background:#cfe4f7;border-color:#0078d4}.vent label{display:inline-flex;gap:6px;align-items:center}
+.papel{background:#fefce8;color:#1c1917;border-radius:4px;padding:8px 14px;font:16px/1.6 Consolas,monospace;white-space:pre-wrap;min-height:44px;box-shadow:0 3px 10px #0006}.papel small{display:block;font:600 13px "Segoe UI",sans-serif;color:#57534e;border-bottom:1px solid #d6d3d1;margin-bottom:4px}
+.cajon{display:grid;gap:8px}.cajon>div{display:flex;gap:10px;align-items:center;background:#5b3a1e;border:2px solid #92633a;border-radius:8px;padding:8px 14px;min-height:46px}.cajon>div::before{content:"";width:26px;height:9px;border-radius:5px;background:#facc15;flex:none}.cajon .ab{background:#14532d;border-color:var(--ver)}.cajon .ab::before{background:#4ade80}.cajon .act{border-color:#fff}.cajon .fu{opacity:.55}.cajon code{font:600 16px Consolas,monospace;margin-left:auto}
+.lay{border:2px dashed #64748b;border-radius:8px;padding:8px;min-height:52px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#0a1020;cursor:pointer}.lay.eli{border-color:var(--oro)}.wid{font:600 15px "Segoe UI",sans-serif;background:#334155;border:2px solid #94a3b8;border-radius:6px;padding:5px 11px}.wid.sel{background:#1d4ed8;border-color:#fff}.tip{font:600 14px Consolas,monospace;background:#0f6b64;border:1px solid #5eead4;border-radius:6px;padding:4px 8px}
+</style>
+</head>
+<body>
+<canvas id="nieve" aria-hidden="true"></canvas><div class="barra" id="barra"></div><div id="luces" aria-hidden="true"></div>
+<main id="app"></main>
+<script>
+/*MOTOR*/
+// Intérprete mínimo de Python: lo justo para este curso (sin eval).
+class PyErr extends Error{constructor(t,m){super(m);this.t=t}}
+class Falta{constructor(p){this.p=p}}
+class Dec{constructor(v){this.v=v}}               // número decimal (float)
+class Fun{constructor(n){this.n=n}}               // función (propia o incluida)
+class Mod{constructor(n,V){this.n=n;this.V=V}}    // módulo
+class Rango{constructor(a,b,s){this.a=a;this.b=b;this.s=s}}
+class Lis{constructor(a,p=''){this.a=a;this.p=p}}      // lista
+class Dic{constructor(){this.m=new Map()}pon(k,v){this.m.set(clave(k),[k,v])}lee(k){const r=this.m.get(clave(k));if(!r)throw new PyErr('KeyError',repr(k));return r[1]}hay(k){return this.m.has(clave(k))}}
+class Cla{constructor(n,V,b){this.n=n;this.V=V;this.b=b}busca(k){for(let q=this;q;q=q.b)if(k in q.V)return q.V[k]}es(q){for(let z=this;z;z=z.b)if(z===q)return true;return false}}
+class Obj{constructor(q){this.c=q;this.V=Object.create(null)}}
+class Sup{constructor(o,c){this.o=o;this.c=c}}
+class Fich{constructor(n,d,m){this.n=n;this.d=d;this.m=m;this.i=0;this.ab=true}}
+const clave=k=>{if(k instanceof Lis||k instanceof Dic)throw new PyErr('TypeError',`unhashable type: '${tipo(k)}'`);return esN(k)?'n'+nv(k):typeof k==='string'?'s'+k:k};
+const repr=v=>typeof v==='string'?(q=>q+v.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/\t/g,'\\t').split(q).join('\\'+q)+q)(v.includes("'")&&!v.includes('"')?'"':"'"):pstr(v);
+const esN=v=>typeof v==='number'||typeof v==='boolean'||v instanceof Dec, nv=v=>v instanceof Dec?v.v:typeof v==='boolean'?+v:v;
+const juego=m=>new PyErr('Juego',m), sintaxis=(m='invalid syntax')=>new PyErr('SyntaxError',m);
+const tipo=v=>v==null?'NoneType':typeof v==='number'?'int':typeof v==='boolean'?'bool':v instanceof Dec?'float':v instanceof Fun?(v.py?'function':'builtin_function_or_method'):v instanceof Mod?'module':v instanceof Rango?'range':v instanceof Lis?v.p||'list':v instanceof Dic?'dict':v instanceof Cla?'type':v instanceof Obj?v.c.n:v instanceof Sup?'super':v instanceof Fich?'_io.TextIOWrapper':'str';
+const pstr=v=>v==null?'None':v===true?'True':v===false?'False':v instanceof Dec?(Number.isInteger(v.v)?v.v+'.0':String(v.v)):v instanceof Fun?`<function ${v.n} at 0x000001F2>`:v instanceof Mod?`<module '${v.n}'>`:v instanceof Rango?`range(${v.a}, ${v.b})`:v instanceof Lis?(x=>v.p?`${v.p}(${x})`:x)(`[${v.a.map(repr).join(', ')}]`):v instanceof Dic?`{${[...v.m.values()].map(([k,x])=>repr(k)+': '+repr(x)).join(', ')}}`:v instanceof Cla?`<class '${v.nat?'PyQt5.QtWidgets':'__main__'}.${v.n}'>`:v instanceof Obj?`<${v.c.nat?'PyQt5.QtWidgets':'__main__'}.${v.c.n} object at 0x000001F2>`:v instanceof Fich?`<_io.TextIOWrapper name='${v.n}' mode='${v.m}' encoding='utf-8'>`:String(v);
+const cierto=v=>esN(v)?nv(v)!==0:v instanceof Lis?v.a.length>0:v instanceof Dic?v.m.size>0:v!=null&&v!=='';
+const igual=(a,b)=>esN(a)&&esN(b)?nv(a)===nv(b):a instanceof Lis&&b instanceof Lis?a.a.length===b.a.length&&a.a.every((x,i)=>igual(x,b.a[i])):a instanceof Dic&&b instanceof Dic?a.m.size===b.m.size&&[...a.m].every(([k,x])=>b.m.has(k)&&igual(x[1],b.m.get(k)[1])):a===b||(a==null&&b==null);
+const CLAVES=/^(if|elif|else|for|while|def|return|import|from|break|continue|and|or|not|in|is|try|except|class|lambda|global|with|pass|as|finally|del|raise)$/;
+function tokens(s){
+  const r=/\s*(?:('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(\d+\.\d+|\d+)|([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)|(\*\*|\/\/=|\/\/|\+=|-=|\*=|\/=|%=|==|!=|<=|>=|[-+*\/%(){}\[\],:.=<>|])|(#.*))/y,o=[];
+  while(r.lastIndex<s.length){const i=r.lastIndex,m=r.exec(s);if(!m){const z=s.slice(i).trim();if(!z)break;if(/^['"]/.test(z))throw sintaxis('unterminated string literal');throw sintaxis()}
+    if(m[5])break;
+    o.push(m[1]!=null?{k:'s',v:m[1].slice(1,-1).replace(/\\(.)/g,(_,c)=>c==='n'?'\n':c==='t'?'\t':c)}:m[2]?{k:'n',v:m[2].includes('.')?new Dec(+m[2]):+m[2]}:m[3]?{k:CLAVES.test(m[3])?'c':'id',v:m[3]}:{k:'o',v:m[4]})}
+  return o}
+function opera(o,a,b){
+  if(esN(a)&&esN(b)){const x=nv(a),y=nv(b),d=a instanceof Dec||b instanceof Dec;
+    if((o==='/'||o==='//'||o==='%')&&y===0)throw new PyErr('ZeroDivisionError','division by zero');
+    if(o==='/')return new Dec(x/y);
+    const r=o==='+'?x+y:o==='-'?x-y:o==='*'?x*y:o==='//'?Math.floor(x/y):o==='%'?((x%y)+y)%y:x**y;return d||(o==='**'&&y<0)?new Dec(r):r}
+  if(o==='+'&&typeof a==='string'&&typeof b==='string')return a+b;
+  if(o==='+'&&a instanceof Lis){if(b instanceof Lis)return new Lis([...a.a,...b.a]);throw new PyErr('TypeError',`can only concatenate list (not "${tipo(b)}") to list`)}
+  if(o==='*'&&a instanceof Lis&&typeof b==='number')return new Lis(Array.from({length:Math.max(0,b)},()=>a.a).flat());
+  if(o==='+'&&typeof a==='string')throw new PyErr('TypeError',`can only concatenate str (not "${tipo(b)}") to str`);
+  if(o==='*'&&typeof a==='string'&&typeof b==='number')return a.repeat(Math.max(0,b));
+  if(o==='*'&&typeof b==='string'&&typeof a==='number')return b.repeat(Math.max(0,a));
+  if(o==='%'&&typeof a==='string')throw new PyErr('TypeError','not all arguments converted during string formatting');
+  throw new PyErr('TypeError',`unsupported operand type(s) for ${o}: '${tipo(a)}' and '${tipo(b)}'`)}
+function compara(o,a,b){
+  if(o==='==')return igual(a,b);if(o==='!=')return !igual(a,b);
+  if(o==='in'||o==='not in'){if(b instanceof Lis)return b.a.some(x=>igual(x,a))===(o==='in');if(b instanceof Dic)return b.hay(a)===(o==='in');if(typeof b!=='string')throw new PyErr('TypeError',`argument of type '${tipo(b)}' is not iterable`);if(typeof a!=='string')throw new PyErr('TypeError',`'in <string>' requires string as left operand, not ${tipo(a)}`);return b.includes(a)===(o==='in')}
+  let x,y;if(esN(a)&&esN(b)){x=nv(a);y=nv(b)}else if(typeof a==='string'&&typeof b==='string'){x=a;y=b}else throw new PyErr('TypeError',`'${o}' not supported between instances of '${tipo(a)}' and '${tipo(b)}'`);
+  return o==='<'?x<y:o==='>'?x>y:o==='<='?x<=y:x>=y}
+function redondea(x,n){const f=10**n,y=x*f;if(Math.abs(y%1)===.5&&Number.isInteger(x*1024)){const b=Math.floor(y);return(b%2?b+1:b)/f}return n>0?Number(x.toFixed(n)):Math.round(y)/f}
+// ---- de texto a programa: cada instrucción es {l:línea, f:entorno=>señal}
+const ROMPE={},OTRA={};
+function analiza(lineas,ctx){
+  const R=[],PAR={')':'(',']':'[','}':'{'};let sig=null;lineas.forEach((s,i)=>{ctx.n=i+1;const T=tokens(s);if(!T.length)return;let w=0;for(const c of /^\s*/.exec(s)[0])w+=c==='\t'?4:1;
+    const q=sig||{T:[],w,l:i+1,p:[]};for(const t of T)if(t.k==='o'){if('([{'.includes(t.v))q.p.push(t.v);else if(PAR[t.v]){if(!q.p.length)throw sintaxis(`unmatched '${t.v}'`);const a=q.p.pop();if(a!==PAR[t.v])throw sintaxis(`closing parenthesis '${t.v}' does not match opening parenthesis '${a}'`)}}
+    q.T.push(...T);sig=q.p.length&&(q.p.at(-1)!=='('||q.T[0].v==='from'||q.p.length>1)?q:null;if(q.p.length&&!sig){throw sintaxis(`'${q.p.at(-1)}' was never closed`)}if(!sig)R.push(q)});
+  if(sig){ctx.n=sig.l;throw sintaxis(`'${sig.p.at(-1)}' was never closed`)}
+  let r=0,ciclo=0,fun=null,enCla=null;
+  let tarde=null;const luego=(m,l)=>{tarde??={m,l}};   // Python da estos errores después de revisar todo lo demás
+  const usa=n=>{if(fun)fun.add(n)};
+  const dos=P=>{if(P.ve('='))throw sintaxis("invalid syntax. Maybe you meant '==' or ':=' instead of '='?");if(!P.ve(':'))throw sintaxis("expected ':'");P.i++};
+  function bloque(w){const o=[];while(r<R.length&&R[r].w===w)o.push(sent(w));if(r<R.length&&R[r].w>w){ctx.n=R[r].l;throw new PyErr('IndentationError','unexpected indent')}return o}
+  function cuerpo(w,P,que,l){
+    if(P.i<P.T.length)return[simple(P,l)];
+    if(r>=R.length||R[r].w<=w){ctx.n=r<R.length?R[r].l:l;throw new PyErr('IndentationError',`expected an indented block after ${que} on line ${l}`)}
+    const o=bloque(R[r].w);
+    if(r<R.length&&R[r].w>w){ctx.n=R[r].l;throw new PyErr('IndentationError','unindent does not match any outer indentation level')}return o}
+  function sent(w){const{T,l}=R[r++];ctx.n=l;const P=expr(T),t=T[0];
+    if(t.k==='c'){
+      if(t.v==='if'){P.i++;const C=[];let c=P.todo();dos(P);C.push([c,cuerpo(w,P,"'if' statement",l),l]);let sino=null;
+        while(r<R.length&&R[r].w===w&&R[r].T[0].k==='c'&&/^(elif|else)$/.test(R[r].T[0].v)){const q=R[r++];ctx.n=q.l;const Q=expr(q.T);Q.i++;
+          if(q.T[0].v==='elif'){c=Q.todo();dos(Q);C.push([c,cuerpo(w,Q,"'elif' statement",q.l),q.l])}else{dos(Q);sino=cuerpo(w,Q,"'else' statement",q.l);break}}
+        return{l,f:e=>{for(const[c,b,k]of C){ctx.n=k;if(cierto(c(e)))return corre(b,e)}if(sino)return corre(sino,e)}}}
+      if(t.v==='while'){P.i++;const c=P.todo();dos(P);ciclo++;const b=cuerpo(w,P,"'while' statement",l);ciclo--;
+        return{l,f:e=>{for(;;){ctx.paso(l);if(!cierto(c(e)))return;const s=corre(b,e);if(s===ROMPE)return;if(s&&s!==OTRA)return s}}}}
+      if(t.v==='for'){P.i++;const v=T[P.i++];if(!v||v.k!=='id')throw sintaxis();if(P.ve(','))throw juego('Usa una sola variable en el for.');usa(v.v);if(!P.cl('in'))throw sintaxis();P.i++;const c=P.todo();dos(P);ciclo++;const b=cuerpo(w,P,"'for' statement",l);ciclo--;
+        return{l,f:e=>{const s=c(e);let it;if(typeof s==='string')it=[...s];else if(s instanceof Lis)it=function*(){for(let i=0;i<s.a.length;i++)yield s.a[i]}();else if(s instanceof Dic)it=function*(){const n=s.m.size,K=[...s.m.values()];for(const k of K){if(s.m.size!==n)throw new PyErr('RuntimeError','dictionary changed size during iteration');yield k[0]}if(s.m.size!==n)throw new PyErr('RuntimeError','dictionary changed size during iteration')}();else if(s instanceof Fich){abierto(s);if(!/r/.test(s.m))throw new PyErr('UnsupportedOperation','not readable');it=lineasDe(s)}else if(s instanceof Rango)it=function*(){for(let i=s.a;s.s>0?i<s.b:i>s.b;i+=s.s)yield i}();else throw new PyErr('TypeError',`'${tipo(s)}' object is not iterable`);
+          for(const x of it){ctx.paso(l);e.pon(v.v,x);const q=corre(b,e);if(q===ROMPE)return;if(q&&q!==OTRA)return q}}}}
+      if(t.v==='def'){P.i++;const nm=T[P.i++];if(!nm||nm.k!=='id')throw sintaxis();usa(nm.v);if(!P.ve('('))throw sintaxis("expected '('");P.i++;const ps=[];
+        while(!P.ve(')')){const q=T[P.i++];if(!q||q.k!=='id')throw sintaxis();ps.push(q.v);if(P.ve('='))throw juego('Aquí no hacen falta valores por defecto en los parámetros.');if(P.ve(','))P.i++;else if(!P.ve(')'))throw sintaxis()}P.i++;dos(P);
+        const af=fun,ac=ciclo,cl=enCla;fun=new Set(ps);ciclo=0;enCla=null;const loc=fun,b=cuerpo(w,P,'function definition',l);fun=af;ciclo=ac;enCla=cl;const ql=cl?cl+'.'+nm.v:nm.v;
+        return{l,f:e=>{const F=new Fun(nm.v);F.py=true;F.f=(a,kw)=>{if(kw&&Object.keys(kw).length)throw juego('Aquí no hace falta usar = dentro de los paréntesis.');
+          if(a.length<ps.length){const q=ps.slice(a.length).map(x=>`'${x}'`);throw new PyErr('TypeError',`${ql}() missing ${q.length} required positional argument${q.length>1?'s':''}: ${q.length>2?q.slice(0,-1).join(', ')+', and '+q.at(-1):q.join(' and ')}`)}
+          if(a.length>ps.length)throw new PyErr('TypeError',`${ql}() takes ${ps.length} positional argument${ps.length===1?'':'s'} but ${a.length} ${a.length===1?'was':'were'} given`);
+          if(++ctx.prof>150)throw juego('La función se llama a sí misma sin parar.');
+          const L=Object.create(null);ps.forEach((p,i)=>L[p]=a[i]);const s=corre(b,entorno(e.G,L,loc,{cla:F.cla,yo:a[0]}));ctx.prof--;return s&&s.ret!==undefined?s.ret:null};e.pon(nm.v,F)}}}
+      if(t.v==='else'&&r>1){let q=r-2;while(q>0&&R[q].w>w)q--;if(R[q].w===w&&/^(for|while|with|def|class)$/.test(R[q].T[0].v)&&R[q].T[0].v.length>2)throw juego('Este else no tiene un if justo antes, en su misma sangría.')}
+      if(t.v==='try'){P.i++;dos(P);const b=cuerpo(w,P,"'try' statement",l),X=[];let sino=null;
+        while(r<R.length&&R[r].w===w&&R[r].T[0].k==='c'&&R[r].T[0].v==='except'){const q=R[r++];ctx.n=q.l;const Q=expr(q.T);Q.i++;let n=null,as=null;if(!Q.ve(':')){const z=q.T[Q.i++];if(z.k!=='id')throw sintaxis();n=z.v;if(Q.cl('as')){Q.i++;as=q.T[Q.i++].v;usa(as)}}dos(Q);X.push({n,as,l:q.l,b:cuerpo(w,Q,"'except' statement",q.l)})}
+        if(X.length&&r<R.length&&R[r].w===w&&R[r].T[0].k==='c'&&R[r].T[0].v==='else'){const q=R[r++];ctx.n=q.l;const Q=expr(q.T);Q.i++;dos(Q);sino=cuerpo(w,Q,"'else' statement",q.l)}
+        if(!X.length){ctx.n=r<R.length?R[r].l:l;throw sintaxis("expected 'except' or 'finally' block")}
+        return{l,f:e=>{let s;const pr=ctx.prof;try{s=corre(b,e)}catch(z){if(!(z instanceof PyErr)||z.t==='Juego')throw z;ctx.prof=pr;const ln=ctx.n;for(const x of X){let si=!x.n;if(x.n){if(!(x.n in ERRORES)){ctx.n=x.l;throw new PyErr('NameError',`name '${x.n}' is not defined`)}si=ERRORES[x.n].test(z.t)}if(si){if(x.as)e.pon(x.as,z.message);return corre(x.b,e)}}ctx.n=ln;throw z}
+          if(s)return s;if(sino)return corre(sino,e)}}}
+      if(t.v==='with'){P.i++;const c=P.todo();if(!P.cl('as'))throw sintaxis();P.i++;const v=T[P.i++];if(!v||v.k!=='id')throw sintaxis();usa(v.v);dos(P);const b=cuerpo(w,P,"'with' statement",l);
+        return{l,f:e=>{const a=c(e);if(!(a instanceof Fich))throw new PyErr('TypeError',`'${tipo(a)}' object does not support the context manager protocol`);e.pon(v.v,a);try{return corre(b,e)}finally{a.ab=false}}}}
+      if(t.v==='class'){P.i++;const nm=T[P.i++];if(!nm||nm.k!=='id')throw sintaxis();usa(nm.v);let pa=null;if(P.ve('(')){P.i++;if(!P.ve(')')){const q=T[P.i++];if(q.k!=='id')throw sintaxis();pa=q.v}if(!P.ve(')'))throw sintaxis();P.i++}dos(P);
+        const af=fun,ac=ciclo,cl=enCla;fun=null;ciclo=0;enCla=nm.v;const b=cuerpo(w,P,'class definition',l);fun=af;ciclo=ac;enCla=cl;
+        return{l,f:e=>{let B=null;if(pa){B=e.lee(pa);if(!(B instanceof Cla))throw new PyErr('TypeError','la clase madre tiene que ser una clase')}const V=Object.create(null),C=new Cla(nm.v,V,B);corre(b,{G:e.G,L:V,lee:k=>k in V?V[k]:e.lee(k),pon:(k,v)=>{V[k]=v}});for(const k in V)if(V[k] instanceof Fun)V[k].cla=C;e.pon(nm.v,C)}}}
+      if(/^(elif|else|in|is|and|or|as|except|finally)$/.test(t.v))throw sintaxis()}
+    return simple(P,l)}
+  function simple(P,l){const T=P.T,t=T[P.i],fin=()=>{if(P.i<T.length)throw sintaxis()};
+    if(t.k==='c'){
+      if(t.v==='break'||t.v==='continue'){P.i++;fin();if(!ciclo)luego(t.v==='break'?"'break' outside loop":"'continue' not properly in loop",l);const s=t.v==='break'?ROMPE:OTRA;return{l,f:()=>s}}
+      if(t.v==='pass'){P.i++;fin();return{l,f(){}}}
+      if(t.v==='return'){P.i++;if(!fun)luego("'return' outside function",l);const v=P.i<T.length?P.todo():()=>null;if(P.ve(','))throw juego('Devuelve un solo valor con return.');fin();return{l,f:e=>({ret:v(e)??null})}}
+      if(t.v==='import'){P.i++;const m=T[P.i++];if(!m||m.k!=='id')throw sintaxis();if(P.i<T.length)throw juego('Importa un solo módulo en cada línea, con import y su nombre.');usa(m.v);return{l,f:e=>e.pon(m.v,ctx.modulo(m.v))}}
+      if(t.v==='from'){P.i++;const m=T[P.i++];if(!m||m.k!=='id')throw sintaxis();let pt='';while(P.ve('.')){P.i++;pt+='.'+(T[P.i++]||{}).v}if(!P.cl('import'))throw sintaxis();P.i++;const q=[];const MN=m.v+pt;let pa=false;if(P.ve('(')){pa=true;P.i++}
+        if(P.ve('*')){P.i++;fin();return{l,f:e=>{const M=ctx.modulo(MN);for(const k in M.V)e.pon(k,M.V[k])}}}
+        for(;;){const x=T[P.i++];if(!x||x.k!=='id')throw sintaxis();q.push(x.v);usa(x.v);if(P.ve(',')){P.i++;if(pa&&P.ve(')'))break}else break}if(pa){if(!P.ve(')'))throw sintaxis();P.i++}fin();
+        return{l,f:e=>{const M=ctx.modulo(MN);for(const k of q){if(!(k in M.V))throw new PyErr('ImportError',`cannot import name '${k}' from '${MN}'`);e.pon(k,M.V[k])}}}}
+      if(t.v!=='not')throw juego(`Para este reto no hace falta «${t.v}».`)}
+    const d=P.todo(),s=T[P.i];
+    if(s&&s.k==='o'&&/^(\/\/|[-+*\/%])?=$/.test(s.v)){if(!d.id&&!d.at&&!d.ix)throw sintaxis(d.lla?"cannot assign to function call here. Maybe you meant '==' instead of '='?":'cannot assign to expression here');P.i++;const v=P.todo();if(P.ve('='))throw juego('Haz una sola asignación en cada línea.');if(P.ve(','))throw juego('Guarda un solo valor en cada variable.');fin();if(d.id)usa(d.id);
+      const o=s.v.slice(0,-1);return{l,f:e=>{if(d.id){if(o){const a=e.lee(d.id);e.pon(d.id,opera(o,a,v(e)))}else e.pon(d.id,v(e));return}
+        if(o){const a=d(e);const x=opera(o,a,v(e));ponEn(d,e,x)}else{const x=v(e);ponEn(d,e,x)}}}}
+    if(P.ve(','))throw juego('Esta línea no la entiendo. Usa una instrucción sencilla por línea.');fin();return{l,f:e=>{d(e)}}}
+  function ponEn(d,e,x){if(d.at){const o=d.at[0](e);if(o instanceof Obj){if(o.c.nativa()&&!o.c.py&&o.c.busca(d.at[1])&&d.at[1]!=='x')throw juego(`${d.at[1]} es un método: se usa con paréntesis, como en objeto.${d.at[1]}(…).`);o.V[d.at[1]]=x}else throw new PyErr('AttributeError',`'${tipo(o)}' object has no attribute '${d.at[1]}'`);return}
+    const o=d.ix[0](e),k=d.ix[1](e);if(o instanceof Dic){o.pon(k,x);return}if(o instanceof Lis){if(typeof k!=='number')throw new PyErr('TypeError',`list indices must be integers or slices, not ${tipo(k)}`);const i=k<0?k+o.a.length:k;if(i<0||i>=o.a.length)throw new PyErr('IndexError','list assignment index out of range');o.a[i]=x;return}throw new PyErr('TypeError',`'${tipo(o)}' object does not support item assignment`)}
+  function expr(T){const P={T,i:0};
+    const ve=P.ve=v=>!!T[P.i]&&T[P.i].k==='o'&&T[P.i].v===v;P.cl=v=>!!T[P.i]&&T[P.i].k==='c'&&T[P.i].v===v;
+    const pide=v=>{if(!ve(v))throw sintaxis();P.i++};
+    const args=()=>{const r=[];r.kw={};while(!ve(')')){if(T[P.i]&&T[P.i].k==='id'&&T[P.i+1]&&T[P.i+1].k==='o'&&T[P.i+1].v==='='){const n=T[P.i].v;P.i+=2;r.kw[n]=P.todo()}else r.push(P.todo());if(ve(','))P.i++;else if(!ve(')'))throw sintaxis('invalid syntax. Perhaps you forgot a comma?')}pide(')');return r};
+    P.todo=()=>{let a=y();while(P.cl('or')){P.i++;const x=a,b=y();a=e=>{const v=x(e);return cierto(v)?v:b(e)}}return a};
+    const y=()=>{let a=no();while(P.cl('and')){P.i++;const x=a,b=no();a=e=>{const v=x(e);return cierto(v)?b(e):v}}return a};
+    const no=()=>{if(P.cl('not')){P.i++;const a=no();return e=>!cierto(a(e))}return comp()};
+    const comp=()=>{const a=suma(),o=[];for(;;){const t=T[P.i];if(!t)break;if(t.k==='o'&&/^([<>]=?|==|!=)$/.test(t.v)){P.i++;o.push([t.v,suma()])}else if(P.cl('in')){P.i++;o.push(['in',suma()])}else if(P.cl('not')&&T[P.i+1]&&T[P.i+1].k==='c'&&T[P.i+1].v==='in'){P.i+=2;o.push(['not in',suma()])}else break}
+      if(!o.length)return a;return e=>{let x=a(e);for(const[k,b]of o){const v=b(e);if(!compara(k,x,v))return false;x=v}return true}};
+    const bin=(ops,sig)=>()=>{let a=sig();while(T[P.i]&&T[P.i].k==='o'&&ops.includes(T[P.i].v)){const o=T[P.i++].v,x=a,b=sig();a=e=>{const p=x(e);return opera(o,p,b(e))}}return a};
+    const una=()=>{if(ve('|'))throw sintaxis();if(ve('-')||ve('+')){const g=T[P.i++].v,a=una();return e=>{const v=a(e);if(!esN(v))throw new PyErr('TypeError',`bad operand type for unary ${g}: '${tipo(v)}'`);return g==='+'?(typeof v==='boolean'?+v:v):v instanceof Dec?new Dec(-v.v):0-nv(v)}}return pot()};
+    const mult=bin(['*','/','//','%'],una),suma0=bin(['+','-'],mult),suma=()=>{let a=suma0();while(ve('|')){P.i++;suma0()}return a};
+    const pot=()=>{const a=atomo();if(ve('**')){P.i++;const b=una();return e=>{const x=a(e);return opera('**',x,b(e))}}return a};
+    function atomo(){const t=T[P.i++];if(!t)throw sintaxis();let v;
+      if(t.k==='s'||t.k==='n'){v=()=>t.v;if(T[P.i]&&T[P.i].k==='s')throw sintaxis('invalid syntax. Perhaps you forgot a comma?')}
+      else if(t.k==='id'&&t.v==='super'&&ve('(')){P.i++;pide(')');v=e=>{if(!e.x||!e.x.cla)throw new PyErr('RuntimeError','super(): no arguments');return new Sup(e.x.yo,e.x.cla.b)}}
+      else if(t.k==='id'){if(T[P.i]&&T[P.i].k==='s')throw t.v==='f'?juego('Aquí no usamos textos con f delante. Separa los datos con comas en print.'):sintaxis();
+        v=t.v==='True'?()=>true:t.v==='False'?()=>false:t.v==='None'?()=>null:e=>e.lee(t.v);if(!/^(True|False|None)$/.test(t.v))v.id=t.v}
+      else if(t.k==='o'&&t.v==='('){if(ve(')'))throw juego('Paréntesis vacíos: falta algo dentro.');v=P.todo();if(ve(','))throw juego('Dentro de estos paréntesis solo puede ir un valor.');pide(')')}
+      else if(t.k==='o'&&t.v==='['){const E=[];while(!ve(']')){E.push(P.todo());if(T[P.i]&&T[P.i].k==='c'&&T[P.i].v==='for')throw juego('Crea la lista de una forma más sencilla, con append().');if(ve(','))P.i++;else if(!ve(']'))throw sintaxis('invalid syntax. Perhaps you forgot a comma?')}pide(']');v=e=>new Lis(E.map(x=>x(e)))}
+      else if(t.k==='o'&&t.v==='{'){const E=[];while(!ve('}')){const k=P.todo();if(!ve(':'))throw juego('En un diccionario, cada clave lleva detrás dos puntos y su valor.');P.i++;E.push([k,P.todo()]);if(ve(','))P.i++;else if(!ve('}'))throw sintaxis('invalid syntax. Perhaps you forgot a comma?')}pide('}');v=e=>{const d=new Dic();for(const[k,x]of E){const q=k(e);d.pon(q,x(e))}return d}}
+      else throw sintaxis();
+      for(;;){const a=v;
+        if(ve('(')){P.i++;const g=args();v=e=>{const F=a(e);const x=g.map(q=>q(e)),kw={};let hk=false;for(const k in g.kw){kw[k]=g.kw[k](e);hk=true}const n=ctx.n;let s;if(F instanceof Cla)s=crea(F,x,kw);else{if(!(F instanceof Fun))throw new PyErr('TypeError',`'${tipo(F)}' object is not callable`);if(hk&&!F.kw&&!F.py)throw juego('Aquí no hace falta usar = dentro de los paréntesis.');s=F.f(x,kw)}ctx.n=n;return s};v.lla=true}
+        else if(ve('.')){P.i++;const m=T[P.i++];if(!m||m.k!=='id')throw sintaxis();v=e=>{const o=a(e);if(o instanceof Mod){if(!(m.v in o.V))throw new PyErr('AttributeError',`module '${o.n}' has no attribute '${m.v}'`);return o.V[m.v]}
+          return atributo(o,m.v)};v.at=[a,m.v]}
+        else if(ve('[')){P.i++;let i=null,j=null,c=false;if(!ve(':'))i=P.todo();if(ve(':')){c=true;P.i++;if(!ve(']')&&!ve(':'))j=P.todo();if(ve(':'))throw juego('Usa el slice con dos números, como en texto[0:3].')}pide(']');
+          v=e=>{const s=a(e);let p=i?i(e):null,q=j?j(e):null;if(s instanceof Dic&&!c)return s.lee(p);const li=s instanceof Lis&&!s.p;if(typeof s!=='string'&&!li)throw new PyErr('TypeError',`'${tipo(s)}' object is not subscriptable`);const L=li?s.a:[...s];
+            if(c){for(const z of[p,q])if(z!=null&&typeof z!=='number')throw new PyErr('TypeError','slice indices must be integers or None or have an __index__ method');const z=L.slice(p??0,q??L.length);return li?new Lis(z):z.join('')}
+            if(typeof p!=='number')throw new PyErr('TypeError',li?`list indices must be integers or slices, not ${tipo(p)}`:`string indices must be integers, not '${tipo(p)}'`);if(p<0)p+=L.length;if(p<0||p>=L.length)throw new PyErr('IndexError',li?'list index out of range':'string index out of range');return L[p]};if(!c)v.ix=[a,i]}
+        else return v}}
+    return P}
+  function corre(b,e){for(const s of b){ctx.paso(s.l);const q=s.f(e);if(q)return q}}
+  if(R.length&&R[0].w>0){ctx.n=R[0].l;throw new PyErr('IndentationError','unexpected indent')}
+  const P=bloque(0);if(tarde){ctx.n=tarde.l;throw sintaxis(tarde.m)}
+  return e=>corre(P,e)}
+const ERRORES={Exception:/./,ValueError:/^ValueError$/,TypeError:/^TypeError$/,NameError:/^(NameError|UnboundLocalError)$/,IndexError:/^IndexError$/,KeyError:/^KeyError$/,ZeroDivisionError:/^ZeroDivisionError$/,AttributeError:/^AttributeError$/,IOError:/^(FileNotFoundError|UnsupportedOperation)$/,OSError:/^(FileNotFoundError|UnsupportedOperation)$/,FileNotFoundError:/^FileNotFoundError$/};
+const abierto=f=>{if(!f.ab)throw new PyErr('ValueError','I/O operation on closed file.')};
+function*lineasDe(f){for(;;){abierto(f);const t=f.d[f.n];if(f.i>=t.length)return;const j=t.indexOf('\n',f.i),q=j<0?t.length:j+1,x=t.slice(f.i,q);f.i=q;yield x}}
+const orden2=(a,b)=>compara('<',a,b)?-1:compara('<',b,a)?1:0,falta=(n,a,k)=>{if(a.length!==k)throw new PyErr('TypeError',`${n}() takes exactly ${k===1?'one argument':k+' arguments'} (${a.length} given)`)};
+const MLIS={append:(l,a)=>{falta('list.append',a,1);l.push(a[0]);return null},remove:(l,a)=>{falta('list.remove',a,1);const i=l.findIndex(x=>igual(x,a[0]));if(i<0)throw new PyErr('ValueError','list.remove(x): x not in list');l.splice(i,1);return null},
+  pop:(l,a)=>{if(!l.length)throw new PyErr('IndexError','pop from empty list');let i=a.length?a[0]:-1;if(i<0)i+=l.length;if(i<0||i>=l.length)throw new PyErr('IndexError','pop index out of range');return l.splice(i,1)[0]},sort:l=>{l.sort(orden2);return null},reverse:l=>{l.reverse();return null},
+  insert:(l,a)=>{l.splice(a[0],0,a[1]);return null},index:(l,a)=>{const i=l.findIndex(x=>igual(x,a[0]));if(i<0)throw new PyErr('ValueError',`${repr(a[0])} is not in list`);return i},count:(l,a)=>l.filter(x=>igual(x,a[0])).length,clear:l=>{l.length=0;return null}};
+const MDIC={keys:d=>new Lis([...d.m.values()].map(x=>x[0]),'dict_keys'),values:d=>new Lis([...d.m.values()].map(x=>x[1]),'dict_values'),get:(d,a)=>d.hay(a[0])?d.lee(a[0]):a[1]??null,pop:(d,a)=>{const v=d.lee(a[0]);d.m.delete(clave(a[0]));return v}};
+const MFIC={read:f=>{abierto(f);if(!/r/.test(f.m))throw new PyErr('UnsupportedOperation','not readable');const t=f.d[f.n].slice(f.i);f.i=f.d[f.n].length;return t},readlines:f=>{abierto(f);if(!/r/.test(f.m))throw new PyErr('UnsupportedOperation','not readable');return new Lis([...lineasDe(f)])},readline:f=>{abierto(f);return lineasDe(f).next().value??''},
+  write:(f,a)=>{falta('TextIOWrapper.write',a,1);abierto(f);if(typeof a[0]!=='string')throw new PyErr('TypeError',`write() argument must be str, not ${tipo(a[0])}`);if(/r/.test(f.m))throw new PyErr('UnsupportedOperation','not writable');f.d[f.n]+=a[0];return a[0].length},close:f=>{f.ab=false;return null}};
+Cla.prototype.nativa=function(){for(let q=this;q;q=q.b)if(q.nat)return true;return false};
+function ata(o,f){if(!(f instanceof Fun))return f;const F=new Fun(f.n);F.kw=f.kw||f.py;F.f=(a,kw)=>f.f([o,...a],kw);return F}
+function atributo(o,m){const no=()=>{throw new PyErr('AttributeError',`'${tipo(o)}' object has no attribute '${m}'`)},con=T=>{if(!Object.hasOwn(T,m))no();const F=new Fun(m);F.f=x=>T[m](o instanceof Lis?o.a:o,x);return F};
+  if(o instanceof Obj){if(m in o.V)return o.V[m];const f=o.c.busca(m);if(f===undefined)no();return ata(o,f)}
+  if(o instanceof Sup){const f=o.c&&o.c.busca(m);if(f===undefined||f===null){if(m==='__init__'){const F=new Fun(m);F.f=a=>{if(a.length)throw new PyErr('TypeError','object.__init__() takes exactly one argument (the instance to initialize)');return null};return F}no()}return ata(o.o,f)}
+  if(o instanceof Cla){const f=o.busca(m);if(f===undefined)throw new PyErr('AttributeError',`type object '${o.n}' has no attribute '${m}'`);return f}
+  if(o instanceof Lis&&!o.p)return con(MLIS);if(o instanceof Dic){if(/^(items|update|setdefault|copy|clear)$/.test(m))throw juego(`Para este reto no hace falta ${m}(). Recorre las claves con for.`);return con(MDIC)}if(o instanceof Fich)return con(MFIC);if(typeof o==='string')return con(METODOS);no()}
+function crea(C,a,kw){const o=new Obj(C),i=C.busca('__init__');if(i)ata(o,i).f(a,kw);else if(a.length)throw new PyErr('TypeError',`${C.n}() takes no arguments`);return o}
+const METODOS={split:(s,a)=>{if(!a.length)return new Lis(s.trim()?s.trim().split(/\s+/):[]);if(typeof a[0]!=='string')throw new PyErr('TypeError',`must be str or None, not ${tipo(a[0])}`);if(!a[0])throw new PyErr('ValueError','empty separator');return new Lis(s.split(a[0]))},join:(s,a)=>a[0].a.join(s),title:s=>s.toLowerCase().replace(/(^|[^\wÀ-ÿ])([\wÀ-ÿ])/g,(_,x,y)=>x+y.toUpperCase()),startswith:(s,a)=>s.startsWith(a[0]),replace:(s,a)=>s.split(a[0]).join(a[1]),count:(s,a)=>s.split(a[0]).length-1,lower:s=>s.toLowerCase(),upper:s=>s.toUpperCase(),strip:s=>s.trim(),
+  find:(s,a)=>{if(typeof a[0]!=='string')throw new PyErr('TypeError','find() argument 1 must be str, not '+tipo(a[0]));return s.indexOf(a[0])}};
+let BASE={};
+function entorno(G,L,loc,x){return{G,L,x,lee(n){if(loc&&loc.has(n)){if(n in L)return L[n];throw new PyErr('UnboundLocalError',`cannot access local variable '${n}' where it is not associated with a value`)}
+    if(n in G)return G[n];if(Object.hasOwn(BASE,n))return BASE[n];if(/^(type|bool|format|set|enumerate|tuple|isinstance|map|zip)$/.test(n))throw juego(`Para este reto no hace falta ${n}().`);throw new PyErr('NameError',`name '${n}' is not defined`)},
+  pon(n,v){(L||G)[n]=v}}}
+// entrada(pregunta) devuelve texto, o {v,t} (t: segundos desde el inicio), o lanza Falta. op: {azar:[0..1], mod:{nombre:líneas}, t0}
+function ejecuta(lineas,entrada,op={}){
+  const V=Object.create(null),sal=[],usados=[];let k=0,pasos=0,reloj=op.t0??Date.now()/1000,dur=0;const t0=reloj;
+  const sinFin=()=>Object.assign(juego('El programa no termina nunca: hay un ciclo infinito.'),{inf:true});
+  const ctx={n:0,prof:0,paso(l){ctx.n=l;if(++pasos>20000)throw sinFin()}};
+  const fn=(n,f)=>Object.assign(new Fun(n),{f}),ent=x=>{if(typeof x==='boolean')return+x;if(typeof x!=='number')throw new PyErr('TypeError',`'${tipo(x)}' object cannot be interpreted as an integer`);return x};
+  const uno=(n,f)=>fn(n,a=>{if(a.length!==1)throw new PyErr('TypeError',`${n}() necesita un dato entre los paréntesis`);return f(a[0])});
+  const ext=(n,s)=>fn(n,a=>{if(a.length===1&&a[0] instanceof Lis){a=a[0].a;if(!a.length)throw new PyErr('ValueError',`${n}() arg is an empty sequence`);if(a.length===1)return a[0]}if(a.length<2)throw juego(`${n}() necesita al menos dos números.`);return a.reduce((x,y)=>compara(s,y,x)?y:x)});
+  const B={print:fn('print',a=>{if(op.mudo)return null;sal.push({k:'p',v:a.map(pstr).join(' '),t:dur});if(sal.length>300)throw sinFin();return null}),
+    input:fn('input',a=>{const p=a.length?pstr(a[0]):'';let v=entrada(p);if(v&&typeof v==='object'){if(t0+v.t>reloj)reloj=t0+v.t;v=v.v}sal.push({k:'i',p,v,t:dur});return v}),
+    float:uno('float',x=>{if(esN(x))return new Dec(nv(x));if(typeof x!=='string')throw new PyErr('TypeError',`float() argument must be a string or a real number, not '${tipo(x)}'`);if(!/^\s*[+-]?(\d+\.?\d*|\.\d+)\s*$/.test(x))throw new PyErr('ValueError',`could not convert string to float: '${x}'`);return new Dec(parseFloat(x))}),
+    len:uno('len',x=>{if(x instanceof Lis)return x.a.length;if(x instanceof Dic)return x.m.size;if(typeof x!=='string')throw new PyErr('TypeError',`object of type '${tipo(x)}' has no len()`);return [...x].length}),
+    str:uno('str',pstr),
+    int:uno('int',x=>{if(esN(x))return Math.trunc(nv(x));if(typeof x!=='string')throw new PyErr('TypeError',`int() argument must be a string, a bytes-like object or a real number, not '${tipo(x)}'`);if(!/^\s*[+-]?\d+\s*$/.test(x))throw new PyErr('ValueError',`invalid literal for int() with base 10: '${x}'`);return parseInt(x,10)}),
+    abs:uno('abs',x=>x instanceof Dec?new Dec(Math.abs(x.v)):Math.abs(nv(x))),max:ext('max','>'),min:ext('min','<'),
+    round:fn('round',a=>{if(!a.length||!esN(a[0]))throw new PyErr('TypeError',`type ${tipo(a[0])} doesn't define __round__ method`);if(a.length<2)return redondea(nv(a[0]),0);const r=redondea(nv(a[0]),ent(a[1]));return a[0] instanceof Dec?new Dec(r):r}),
+    range:fn('range',a=>{if(!a.length)throw new PyErr('TypeError','range expected at least 1 argument, got 0');const x=a.map(ent);if(x[2]===0)throw new PyErr('ValueError','range() arg 3 must not be zero');return a.length<2?new Rango(0,x[0],1):new Rango(x[0],x[1],x[2]??1)})};
+  B.list=fn('list',a=>{if(!a.length)return new Lis([]);const x=a[0];if(x instanceof Lis)return new Lis([...x.a]);if(x instanceof Dic)return new Lis([...x.m.values()].map(q=>q[0]));if(typeof x==='string')return new Lis([...x]);if(x instanceof Rango){const r=[];for(let i=x.a;x.s>0?i<x.b:i>x.b;i+=x.s)r.push(i);return new Lis(r)}throw new PyErr('TypeError',`'${tipo(x)}' object is not iterable`)});
+  B.dict=fn('dict',a=>{if(a.length)throw juego('Usa dict() sin nada dentro, o escribe el diccionario con llaves.');return new Dic()});B.sum=uno('sum',x=>{if(!(x instanceof Lis))throw new PyErr('TypeError',`'${tipo(x)}' object is not iterable`);return x.a.reduce((p,q)=>opera('+',p,q),0)});
+  B.sorted=uno('sorted',x=>{const l=B.list.f([x]);l.a.sort(orden2);return l});
+  const arch=op.arch?{...op.arch}:{},copia=()=>({...arch});
+  B.open=fn('open',(a,kw)=>{for(const k in kw)if(!/^(encoding|mode)$/.test(k))throw new PyErr('TypeError',`open() got an unexpected keyword argument '${k}'`);const n=a[0],m=a[1]??kw.mode??'r';if(typeof n!=='string')throw new PyErr('TypeError',`expected str, bytes or os.PathLike object, not ${tipo(n)}`);if(!/^[rwa]$/.test(m))throw new PyErr('ValueError',`invalid mode: '${m}'`);
+    if(m==='r'&&!Object.hasOwn(arch,n))throw new PyErr('FileNotFoundError',`[Errno 2] No such file or directory: '${n}'`);if(m==='w'||!Object.hasOwn(arch,n))arch[n]='';return new Fich(n,arch,m)});B.open.kw=true;
+  // PyQt imitado: cada objeto guarda en q lo que hace falta para dibujarlo
+  const enVen=(x,w)=>{if(x.q.lay){x.q.win=w;x.q.h.forEach(y=>enVen(y,w))}else if(w.q.vis&&!x.q.vis)x.q.ocu=true};
+  const VEN={app:false,vent:[],msg:[]},QT={},txt=(x,n)=>{if(typeof x!=='string')throw new PyErr('TypeError',`${n}: argument 1 has unexpected type '${tipo(x)}'`);return x};
+  const nat=(n,b,ini,M={})=>{const V=Object.create(null);for(const k in M){V[k]=fn(k,(a,kw)=>M[k](a[0],a.slice(1),kw)??null);V[k].kw=true}if(ini){V.__init__=fn('__init__',a=>{const o=a[0];o.q={t:n};ini(o,a.slice(1));return null})}const C=new Cla(n,V,b);C.nat=true;return QT[n]=C};
+  const senal=nat('pyqtSignal',null,null,{connect:(o,a)=>{if(!(a[0] instanceof Fun))throw new PyErr('TypeError',`argument 1 has unexpected type '${tipo(a[0])}'`);o.q.push(a[0])}});const nuevaS=()=>{const o=new Obj(senal);o.q=[];return o};delete QT.pyqtSignal;
+  const wid=nat('QWidget',null,o=>{if(!VEN.app)throw juego('Antes de crear la ventana hace falta la aplicación: app = QApplication([]).');o.q.vis=false;o.q.tit='';o.q.ocu=false},{show:o=>{o.q.vis=true;o.q.ocu=false;if(!o.q.pad&&!VEN.vent.includes(o))VEN.vent.push(o)},hide:o=>{o.q.vis=false;o.q.ocu=true},setWindowTitle:(o,a)=>{o.q.tit=txt(a[0],'setWindowTitle(self, str)')},resize(){},move(){},setLayout:(o,a)=>{if(!(a[0] instanceof Obj)||!a[0].q.lay)throw new PyErr('TypeError',`setLayout(self, QLayout): argument 1 has unexpected type '${tipo(a[0])}'`);if(o.q.hij)return;o.q.hij=a[0];enVen(a[0],o)}});
+  const conT=(n,b=wid)=>nat(n,b,(o,a)=>{wid.V.__init__.f([o]);o.q.t=n;o.q.tx=a.length?txt(a[0],n+'(str)'):'';if(n!=='QLabel'&&n!=='QGroupBox')o.V.clicked=nuevaS()},{setText:(o,a)=>{o.q.tx=txt(a[0],'setText(self, str)')},text:o=>o.q.tx});
+  conT('QLabel');conT('QPushButton');const ra=conT('QRadioButton');ra.V.isChecked=fn('isChecked',a=>!!a[0].q.mar);ra.V.setChecked=fn('setChecked',a=>{a[0].q.mar=cierto(a[1]);return null});conT('QGroupBox');
+  nat('QApplication',null,o=>{if(VEN.app)throw juego('Solo hace falta crear la aplicación una vez.');VEN.app=true},{exec_:()=>{VEN.ex=true},exec:()=>{VEN.ex=true}});
+  nat('QMessageBox',null,o=>{o.q.tx=''},{setText:(o,a)=>{o.q.tx=txt(a[0],'setText(self, str)')},show:o=>{VEN.msg.push(o.q.tx)},exec_:o=>{VEN.msg.push(o.q.tx)},exec:o=>{VEN.msg.push(o.q.tx)}});
+  for(const n of['QVBoxLayout','QHBoxLayout'])nat(n,null,o=>{o.q.lay=n[1];o.q.h=[]},{addWidget:(o,a)=>{if(!(a[0] instanceof Obj)||!a[0].c.es(wid))throw new PyErr('TypeError',`addWidget(self, QWidget): argument 1 has unexpected type '${tipo(a[0])}'`);a[0].q.pad=true;if(o.q.win&&o.q.h.includes(a[0]))o.q.h.splice(o.q.h.indexOf(a[0]),1);if(!o.q.h.includes(a[0]))o.q.h.push(a[0]);if(o.q.win)enVen(a[0],o.q.win)},addLayout:(o,a)=>{if(!(a[0] instanceof Obj)||!a[0].q.lay)throw new PyErr('TypeError',`addLayout(self, QLayout): argument 1 has unexpected type '${tipo(a[0])}'`);o.q.h.push(a[0]);if(o.q.win)enVen(a[0],o.q.win)},addStretch(){},setSpacing(){}});
+  const INC={'PyQt5.QtWidgets':QT,'PyQt5.QtCore':{Qt:new Mod('Qt',Object.fromEntries(['AlignCenter','AlignLeft','AlignRight','AlignTop','AlignBottom','AlignHCenter','AlignVCenter'].map((k,i)=>[k,i+1])))},random:{randint:fn('randint',a=>{if(a.length!==2)throw new PyErr('TypeError','randint() necesita dos números entre los paréntesis');const x=ent(a[0]),y=ent(a[1]);if(y<x)throw new PyErr('ValueError',`empty range for randrange() (${x}, ${y+1}, ${y+1-x})`);const z=op.azar?op.azar[k++%op.azar.length]:Math.random();return x+Math.floor(z*(y-x+1))})},
+    time:{time:fn('time',()=>new Dec(reloj)),sleep:uno('sleep',x=>{if(!esN(x))throw new PyErr('TypeError',`'${tipo(x)}' object cannot be interpreted as an integer`);if(nv(x)<0)throw new PyErr('ValueError','sleep length must be non-negative');reloj+=nv(x);dur+=nv(x);return null})}};
+  const hechos={};ctx.modulo=n=>{usados.push(n);if(hechos[n])return hechos[n];if(Object.hasOwn(INC,n))return hechos[n]=new Mod(n,INC[n]);
+    if(op.mod&&Object.hasOwn(op.mod,n)){const G=Object.create(null),a=ctx.n;analiza(op.mod[n],ctx)(entorno(G,null,null));ctx.n=a;return hechos[n]=new Mod(n,G)}throw new PyErr('ModuleNotFoundError',`No module named '${n}'`)};
+  const fin=err=>({V,sal,err,linea:ctx.n,dur,usados,arch,ven:VEN,llama(n,a){BASE=B;pasos=0;ctx.prof=0;return V[n].f(a)},
+    crea(n,a){BASE=B;pasos=0;ctx.prof=0;return crea(V[n],a,{})},met(o,m,a){BASE=B;pasos=0;ctx.prof=0;return atributo(o,m).f(a,{})},
+    clic(o){BASE=B;pasos=0;ctx.prof=0;VEN.msg=[];if(o.q.t==='QRadioButton'){for(const b of botones({ven:VEN}))if(b.q.t==='QRadioButton')b.q.mar=false;o.q.mar=true}try{for(const f of[...o.V.clicked.q])f.f([],{});return null}catch(z){return z instanceof PyErr?z:juego('Error al pulsar el botón.')}}});
+  BASE=B;
+  try{analiza(lineas,ctx)(entorno(V,null,null));return fin(null)}
+  catch(e){if(e instanceof Falta){const r=fin(null);r.falta=e.p;return r}return fin(e instanceof PyErr?e:juego('Esta línea no la entiendo. Escríbela de una forma más sencilla.'))}}
+const conMapa=m=>{const i={};return p=>{if(!(p in m))return'';if(!Array.isArray(m[p]))return m[p];i[p]=(i[p]??-1)+1;if(i[p]>=m[p].length)throw juego('El programa sigue pidiendo datos cuando ya tendría que haber terminado.');return m[p][i[p]]}};
+const salida=r=>r.sal.filter(x=>x.k==='p').map(x=>x.v).join('\n');
+// descripción de la ventana, para comparar dos programas
+function foto(r){const v=r.ven;if(!v.vent.length)return'(no se ve ninguna ventana)';if(!v.ex)return'(la ventana se cierra enseguida: falta app.exec_())';
+  const d=o=>o.q.lay?`${o.q.lay==='V'?'columna':'fila'}[${o.q.h.map(d).filter(Boolean).join(', ')}]`:o.q.ocu?'':`${({QLabel:'texto',QPushButton:'botón',QRadioButton:'opción',QGroupBox:'grupo'})[o.q.t]||'ventana'} «${o.q.tx??o.q.tit}»${o.q.hij?' '+d(o.q.hij):''}`;
+  return v.vent.filter(o=>!o.q.ocu).map(o=>`Ventana «${o.q.tit}»: ${o.q.hij?d(o.q.hij):'vacía'}`).join('\n')+v.msg.map(m=>`\nMensaje: ${m}`).join('')}
+function botones(r){const L=[],d=o=>{if(o.q.lay)o.q.h.forEach(d);else{if(o.V.clicked&&!o.q.ocu)L.push(o);if(o.q.hij)d(o.q.hij)}};r.ven.vent.forEach(d);return L}
+function fotos(r){const F=[foto(r)],B=botones(r),O=B.filter(b=>b.q.t==='QRadioButton'),P=B.filter(b=>b.q.t!=='QRadioButton'),di=(t,z)=>F.push(t+(z?`${z.t}: ${z.message}`:foto(r)));
+  for(const o of O)di(`Al marcar «${o.q.tx}»: `,r.clic(o));for(const b of P)if(O.length)for(const o of O){if(!o.q.mar)r.clic(o);di(`Con «${o.q.tx}» marcada, al pulsar «${b.q.tx}»: `,r.clic(b))}else di(`Al pulsar «${b.q.tx}»: `,r.clic(b));return F.join('\n')}
+const charla=r=>r.sal.map(x=>x.k==='p'?x.v:x.p+x.v).join('\n');
+
+// ---------------- CORRECCIÓN
+const sin=l=>l.trimStart(),sangria=l=>(l.length-sin(l).length)/4,pone=(l,n)=>'    '.repeat(n)+sin(l);
+const opc=(e,i)=>({azar:e.az&&e.az[i],mod:e.mod,arch:e.arch&&e.arch[i],t0:1000});
+const enOrden=d=>{let k=0;return()=>{if(k>=d.length)throw juego('El programa pide más datos de los que dice el enunciado.');return d[k++]}};
+const trozos=s=>s.split(/[^\wÀ-ÿ.-]+/).map(t=>t.replace(/^[.]+|[.]+$/g,''));
+function sale(txt,val){const T=trozos(txt);let i=0;for(const v of val){i=T.indexOf(v,i);if(i<0)return false;i++}return true}
+function corrigeReto(e,lin){
+  for(let i=0;i<e.pr.length;i++){const[d,v,no=[]]=e.pr[i],r=ejecuta(lin,enOrden(d),opc(e,i)),M=x=>e.ci?x.toLowerCase():x;if(r.err)return{d,v,i,err:r.err,linea:r.linea};
+    if(r.sal.filter(x=>x.k==='i').length<d.length)return{d,v,pocos:true};const s=salida(r),t=e.ult?s.split('\n').at(-1):s;
+    if(!sale(M(t),v.map(M))||trozos(M(s)).some(x=>no.map(M).includes(x)))return{d,v,i,sale:s};
+    if(e.usa&&!r.usados.includes(e.usa))return{d,v,di:`El resultado es correcto, pero falta usar el módulo ${e.usa}.`};
+    if(e.com){const x=e.com(r,d,i,e);if(x)return{d,v,di:x}}
+    for(const[n,a,q]of e.fun||[]){if(!(r.V[n] instanceof Fun))return{d,v,di:`Falta crear la función ${n}() con def.`};let x;try{x=r.llama(n,a)}catch(z){return{d,v,di:`La función ${n}() da un error al llamarla con ${a.join(', ')}.`}}
+      if(!igual(x,q))return{d,v,di:`${n}(${a.join(', ')}) tendría que devolver ${q}, pero devuelve ${esN(x)||x==null?pstr(x):'otra cosa'}.${x==null?' ¿Falta el return?':''}`}}}
+  return null}
+const piezasDe=e=>{const s=e.sol.map(sin);if(e.sang)return[];if(e.ini){const n=e.ini.map(sin);return[...n,...s.filter(l=>!n.includes(l)),...e.extra]}return[...s.filter((l,i)=>!e.fijas.includes(i)),...e.extra]};
+function corrige(e,prog){                          // null si es correcto; si no, la primera prueba que falla
+  const que=e.ven?r=>fotos(r):e.orden?charla:salida;
+  for(let i=0;i<e.pr.length;i++){const m=e.pr[i],a=ejecuta(e.sol,conMapa(m),opc(e,i)),b=ejecuta(prog,conMapa(m),opc(e,i));
+    if(b.err)return{m,err:b.err,linea:b.linea};
+    const ca=que(a),cb=que(b);if(ca!==cb)return{m,i,esp:ca,sale:cb};
+    for(const n in e.arch?.[i]||{})if(a.arch[n]!==b.arch[n])return{m,di:`Lo que se imprime es correcto, pero el archivo ${n} no queda como debería.`};
+    for(const v in a.V)if(a.V[v] instanceof Fich&&!a.V[v].ab&&!(b.V[v] instanceof Fich&&!b.V[v].ab))return{m,di:`Lo que se imprime es correcto, pero al final hay que cerrar ${v}.`};
+    if(a.dur!==b.dur)return{m,di:`El programa imprime lo correcto, pero debería hacer pausas durante ${a.dur} segundos en total y hace ${b.dur}.`};
+    for(const v of e.vars||[])if(!(v in b.V)||pstr(a.V[v])!==pstr(b.V[v])||tipo(a.V[v])!==tipo(b.V[v]))return{m,va:v,esp:pstr(a.V[v]),sale:v in b.V?pstr(b.V[v])+(tipo(b.V[v])==='str'&&esN(a.V[v])?' como texto, no como número':''):'no existe'}}
+  return null}
+const limpia=s=>{s=s.trim().replace(/\s+/g,' ').replace(/[−–]/g,'-');const m=/^(['"])(.*)\1$/.exec(s);return m?m[2]:s};
+const acierta=(q,s)=>{s=limpia(s);if(q.ci)s=s.toLowerCase().replace(/\(\)$/,'').replace(/[.:]$/,'').trim();return q.r.some(r=>(q.ci?r.toLowerCase():r)===s)};
+
+const alea=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),una=a=>a[alea(0,a.length-1)],baraja2=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+// ventanas de la prueba especial. w: [tipo,texto] · m: layout principal · t: tipo de cada layout · b: widgets de cada uno
+const VENTANAS=[
+{tit:'Encuesta',w:[['QLabel','¿Te gusta el turrón?','texto'],['QPushButton','Sí','boton_si'],['QPushButton','No','boton_no']],m:'V',t:['H','H'],b:[[0],[1,2]],ay:'El texto va solo en el primer layout. Los dos botones están uno al lado del otro: van juntos en un QHBoxLayout.'},
+{tit:'Tarjeta de memoria',w:[['QLabel','¿Cuántas uvas se comen en Nochevieja?','pregunta'],['QRadioButton','6','op1'],['QRadioButton','12','op2'],['QRadioButton','24','op3'],['QRadioButton','60','op4'],['QPushButton','Responder','boton']],m:'V',t:['H','H','H','H'],b:[[0],[1,2],[3,4],[5]],ay:'Cada fila del modelo es un layout. Fíjate en qué opciones están en la misma fila.'},
+{tit:'Menú de fiesta',w:[['QRadioButton','Sopa','op1'],['QRadioButton','Pavo','op2'],['QRadioButton','Turrón','op3'],['QLabel','Elige un plato','texto'],['QPushButton','Pedir','boton']],m:'H',t:['V','V'],b:[[0,1,2],[3,4]],ay:'Hay dos columnas: los dos layouts son verticales (QVBoxLayout) y el principal, que los pone uno al lado del otro, es horizontal (QHBoxLayout).'}];
+const arbolV=(V,p)=>({lay:p.m,h:p.b.map((x,i)=>({lay:p.t[i],h:x.map(j=>({t:V.w[j][0],tx:V.w[j][1]}))})).filter(x=>x.h.length)});
+const normal=o=>!o.lay?o.t+'|'+o.tx:(x=>x.length===1?x[0]:`${o.lay}(${x.join(',')})`)(o.h.map(normal));
+// paradas de la prueba del archivo: [línea, pregunta, respuesta, explicación, contenido del archivo después]
+function papelPasos(Z){const cod=[],P=[];let f=Z.J.slice(0,Z.n),q=Z.n;const pl=n=>n===1?'1 línea':n+' líneas';
+  Z.m.forEach((m,b)=>{cod.push(`with open('lista.txt', '${m}') as archivo:`);const an=f.length;if(m==='w')f=[];P.push([cod.length,'Justo después de abrir: ¿cuántas líneas tiene el archivo?',String(f.length),m==='w'?'El modo w borra todo lo que había al abrir el archivo.':`El modo a no borra nada: siguen las ${an} que había.`,[...f]]);
+    for(let i=0;i<Z.e[b];i++){cod.push(`    archivo.write('${Z.J[q]}\\n')`);f=[...f,Z.J[q++]]}P.push([cod.length,'Después de escribir: ¿cuántas líneas tiene ahora?',String(f.length),`Se ${Z.e[b]===1?'ha añadido 1 línea':`han añadido ${Z.e[b]} líneas`}: en total, ${pl(f.length)}.`,[...f]])});
+  cod.push("with open('lista.txt', 'r') as archivo:","    lineas = archivo.readlines()","print(lineas[0].strip())");P.push([cod.length,'¿Qué se imprime en la pantalla?',f[0],'lineas[0] es la primera línea del archivo.',[...f]]);return{cod,P}}
+const QTW="from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QPushButton, QVBoxLayout";
+const NIV=[
+{tema:'Módulo 1: errores, listas y diccionarios',
+EJ:[
+{t:'Completa los huecos',d:'El programa pide cuántos regalos hay. Si no se escribe un número entero, avisa y vuelve a preguntar en vez de fallar. Faltan 3 bloques y te sobran 3.',
+ sol:["while True:","    try:","        regalos = int(input('¿Cuántos regalos hay? '))","        break","    except:","        print('Tiene que ser un número entero')","print('Preparando', regalos, 'regalos')"],fijas:[0,2,5,6],orden:true,
+ extra:["else:","continue","if regalos == int:"],
+ pr:[{'¿Cuántos regalos hay? ':['muchos','3.5','12']},{'¿Cuántos regalos hay? ':['7']}],
+ pista:'Lo que puede fallar va dentro de try. Si falla, se ejecuta except. Y cuando el número es correcto, hay que salir del ciclo.'},
+{t:'Coloca las sangrías',d:'El programa recorre la lista y mete en «buenos» todo lo que no sea carbón. Cada regalo bueno se envuelve. Al final, una sola vez, imprime la lista. Usa los botones ◀ ▶ de cada línea.',
+ sol:["saco = ['tren', 'carbón', 'muñeca', 'carbón', 'puzle']","buenos = []","for regalo in saco:","    if regalo != 'carbón':","        buenos.append(regalo)","        print('Envuelvo:', regalo)","    else:","        print('Esto no se regala')","print('Regalos buenos:', buenos)"],sang:true,fijas:[],extra:[],pr:[{}],
+ pista:'El if y el else van dentro del for. Dentro del if hay dos líneas: añadir a la lista y avisar.'},
+{t:'Ordena el programa',d:'La carta a los Reyes: pide regalos hasta que se escribe 0. Si un regalo ya está en la lista, avisa; si no, lo añade. Al final imprime la lista en orden alfabético. Te sobran 2 bloques.',
+ sol:["carta = []","regalo = input('Regalo (0 para terminar): ')","while regalo != '0':","    if regalo in carta:","        print('Ese ya está en la carta')","    else:","        carta.append(regalo)","    regalo = input('Regalo (0 para terminar): ')","carta.sort()","print('Mi carta:', carta)"],fijas:[4,9],orden:true,
+ extra:["carta = regalo","if carta in regalo:"],
+ pr:[{'Regalo (0 para terminar): ':['tren','bici','tren','0']},{'Regalo (0 para terminar): ':['0']}],
+ pista:'La lista se crea vacía al principio. Dentro del ciclo, después de mirar el regalo, hay que pedir el siguiente.'},
+{t:'Encuentra los 2 errores',d:'El almacén guarda cuántos juguetes quedan de cada tipo. El programa debe funcionar aunque se escriba con mayúsculas. Si el juguete está, dice cuántos quedan y resta uno. Hay 2 líneas mal: quítalas y pon las correctas.',
+ sol:["almacen = {'tren': 3, 'pelota': 5}","juguete = input('¿Qué juguete buscas? ')","juguete = juguete.lower()","if juguete in almacen:","    print('Quedan', almacen[juguete])","    almacen[juguete] = almacen[juguete] - 1","else:","    print('No lo tenemos')","print(almacen)"],fijas:[],
+ ini:["almacen = {'tren': 3, 'pelota': 5}","juguete = input('¿Qué juguete buscas? ')","juguete = lower(juguete)","if juguete in almacen:","print('Quedan', almacen['juguete'])","almacen[juguete] = almacen[juguete] - 1","else:","print('No lo tenemos')","print(almacen)"],
+ extra:["juguete.lower()","print('Quedan', almacen(juguete))"],
+ pr:[{'¿Qué juguete buscas? ':'Tren'},{'¿Qué juguete buscas? ':'pelota'},{'¿Qué juguete buscas? ':'robot'}],
+ pista:'lower() es un método: va detrás del texto y un punto, y hay que guardar lo que devuelve. Entre corchetes, la clave con comillas es un texto fijo; sin comillas, la variable.'},
+{t:'Monta tu juego',d:'Tu partida sacará los puntos de este diccionario. Empieza vacío y se añaden, en este orden, la uva (10 puntos), el regalo (25 puntos) y el carbón (−5 puntos). Al final se imprime cada cosa con sus puntos. Te sobran 3 bloques.',
+ sol:["puntos = {}","puntos['uva'] = 10","puntos['regalo'] = 25","puntos['carbón'] = -5","jugador = input('Nombre del jugador: ')","while True:","    try:","        velocidad = int(input('Velocidad del cesto (1 a 9): '))","        break","    except:","        print('Escribe un número entero')","for cosa in puntos:","    print(cosa, '->', puntos[cosa])"],fijas:[4,5,6,7,8,9,10],orden:true,
+ extra:["puntos = []","puntos['regalo'] = '25'","print(cosa, '->', cosa[puntos])"],vars:['puntos','jugador','velocidad'],juego:true,
+ pr:[{'Nombre del jugador: ':'Ana','Velocidad del cesto (1 a 9): ':['rápido','5']},{'Nombre del jugador: ':'Leo','Velocidad del cesto (1 a 9): ':['3']}],
+ pista:'Un diccionario vacío se crea con llaves. Para sacar un valor se pone el nombre del diccionario y la clave entre corchetes: puntos[cosa].',
+ valida:r=>r.V.velocidad<1||r.V.velocidad>9?'la velocidad tiene que estar entre 1 y 9':'',
+ datos:r=>({jugador:pstr(r.V.jugador),pixeles:r.V.velocidad*4,uva:r.V.puntos.lee('uva'),regalo:r.V.puntos.lee('regalo'),carbon:r.V.puntos.lee('carbón')}),defecto:{pixeles:20,uva:10,regalo:25,carbon:-5}},
+{t:'El almacén de Papá Noel',esp:'almacen',margen:2,d:'Cada cajón se abre sacando del diccionario el dato que pide. Escribe una expresión que use almacen, con las claves y los índices entre corchetes.',
+ crea:()=>{const J=baraja2(['tren','puzle','robot','patines','cometa','peonza','muñeca','balón']),E=baraja2(['Elfi','Nilo','Trina','Bruno']),i=alea(0,2),a=alea(3,6),b=alea(7,9);
+   return{c:["almacen = {",`    'norte': {'jefe': '${E[0]}',`,`              'renos': ${a},`,`              'juguetes': ['${J[0]}', '${J[1]}', '${J[2]}']},`,`    'sur': {'jefe': '${E[1]}',`,`            'renos': ${b},`,`            'juguetes': ['${J[3]}', '${J[4]}', '${J[5]}']}`,"}"],
+     q:[['El jefe del almacén sur',"almacen['sur']['jefe']",'Primero la clave de la zona y después la del dato.'],[`El juguete «${J[i]}»`,`almacen['norte']['juguetes'][${i}]`,'Los juguetes están en una lista: hace falta un tercer corchete con la posición, contando desde 0.'],['Cuántos renos hay en el norte',"almacen['norte']['renos']",'Es un número guardado en la zona norte.'],['Cuántos juguetes hay en la lista del sur',"len(almacen['sur']['juguetes'])",'len() cuenta los elementos de una lista. Dentro de sus paréntesis va la lista entera.'],['Cuántos renos hay en total, sumando las dos zonas',"almacen['norte']['renos'] + almacen['sur']['renos']",'Saca los renos de cada zona y súmalos con +.']]}}}],
+RE:[
+{t:'El doble, sin fallos',d:'Pide un número entero e imprime su doble. Si lo que se escribe no es un número entero, imprime ERROR y el programa termina sin fallar.',ci:true,
+ ini:"try:\n    ",sol:["try:","    numero = int(input('Número: '))","    print(numero * 2)","except:","    print('ERROR')"],
+ pr:[[['7'],['14'],['ERROR']],[['hola'],['ERROR']],[['2.5'],['ERROR']],[['30'],['60'],['ERROR']]],pista:'Dentro de try van dos líneas: pedir el número con int(input()) e imprimir el doble. Después, except: y dentro el print de ERROR.'},
+{t:'La lista de la compra',d:'Pide 3 productos y guárdalos en una lista. Al final imprime en la última línea la lista ordenada alfabéticamente.',ult:true,
+ ini:'lista = []\n',sol:["lista = []","for i in range(3):","    producto = input('Producto: ')","    lista.append(producto)","lista.sort()","print(lista)"],
+ pr:[[['uvas','cava','turrón'],['cava','turrón','uvas']],[['pan','agua','leche'],['agua','leche','pan']]],pista:'Repite 3 veces con for: pide el producto y añádelo con append(). Fuera del for, ordena con sort() en una línea e imprime en otra.'},
+{t:'La agenda de los Reyes',d:'Ya tienes hecho el diccionario. Pide el nombre de un niño o una niña. Si está, imprime su regalo. Si no está, imprime DESCONOCIDO.',ci:true,
+ ini:"agenda = {'Ana': {'edad': 9, 'regalo': 'patinete'},\n          'Leo': {'edad': 12, 'regalo': 'libro'},\n          'Eva': {'edad': 7, 'regalo': 'cometa'}}\n",
+ sol:["agenda = {'Ana': {'edad': 9, 'regalo': 'patinete'},","          'Leo': {'edad': 12, 'regalo': 'libro'},","          'Eva': {'edad': 7, 'regalo': 'cometa'}}","nombre = input('Nombre: ')","if nombre in agenda:","    print(agenda[nombre]['regalo'])","else:","    print('DESCONOCIDO')"],
+ pr:[[['Leo'],['libro'],['DESCONOCIDO','patinete','cometa','edad']],[['Eva'],['cometa'],['DESCONOCIDO','libro','edad']],[['Hugo'],['DESCONOCIDO'],['libro','cometa','patinete']]],pista:"Comprueba si nombre in agenda. El regalo está dentro de otro diccionario: hacen falta dos corchetes, agenda[nombre]['regalo']."}],
+PR:[
+{p:'¿Qué imprime?',c:"regalos = ['tren', 'bici', 'puzle']\nprint(regalos[1])",r:['bici'],ci:1,h:'La primera posición de una lista es la 0.',e:'La posición 0 es tren y la 1 es bici.'},
+{p:'¿Qué imprime?',c:"uvas = [3, 5, 2]\nuvas.append(4)\nprint(len(uvas))",r:['4'],h:'append() añade un elemento al final.',e:'Había 3 elementos y se añade uno: hay 4.'},
+{p:'¿Qué método falta para añadir a la lista?',c:"carta = []\ncarta.____('tren')\nprint(carta)",r:['append'],ci:1,h:'En inglés significa «añadir al final».',e:'append() añade un elemento al final de la lista.'},
+{p:'¿Qué palabra falta para avisar si hay un error?',c:"try:\n    edad = int(input('Edad: '))\n____:\n    print('Escribe un número')",r:['except','except valueerror'],ci:1,h:'Va siempre con try. Se parece a «excepto».',e:'Si algo falla dentro de try, se ejecuta except.'},
+{p:'¿Qué imprime?',c:"try:\n    print(int('doce'))\nexcept:\n    print('Error')",r:['Error'],ci:1,h:'¿Puede int() convertir la palabra «doce» en número?',e:"int('doce') falla, así que se ejecuta except e imprime Error."},
+{p:'¿Qué imprime?',c:"stock = {'uvas': 12, 'turrón': 5}\nprint(stock['turrón'])",r:['5'],h:'Entre corchetes va la clave; lo que se obtiene es su valor.',e:"La clave 'turrón' tiene el valor 5."},
+{p:'¿Qué imprime?',c:"stock = {'uvas': 12}\nstock['cava'] = 2\nstock['uvas'] = 6\nprint(stock['uvas'])",r:['6'],h:'Si la clave ya existe, el valor se cambia.',e:'La clave uvas ya existía: su valor pasa de 12 a 6.'},
+{p:'¿Qué imprime?',c:"letras = ['c', 'a', 'b']\nletras.sort()\nprint(letras[0])",r:['a'],ci:1,h:'sort() ordena la lista antes de imprimir.',e:'Ordenada, la lista es a, b, c. La posición 0 es la a.'},
+{p:'¿Qué imprime?',c:"elfo = {'nombre': 'Nilo', 'amigos': ['Trina', 'Bruno']}\nprint(elfo['amigos'][0])",r:['Trina'],ci:1,h:'Primero saca la lista de amigos y después su posición 0.',e:"elfo['amigos'] es la lista, y su posición 0 es Trina."},
+{p:'¿Qué método devuelve todas las claves?',c:"stock = {'uvas': 12, 'cava': 2}\nprint(stock.____())",r:['keys'],ci:1,h:'En inglés, «claves» o «llaves».',e:'keys() devuelve las claves y values(), los valores.'},
+{p:'¿Qué imprime?',c:"lista = [4, 8, 12]\nprint(8 in lista)",r:['True'],ci:1,h:'in comprueba si un elemento está dentro de la lista.',e:'El 8 está en la lista, así que imprime True.'},
+{p:'¿Qué imprime?',c:"total = 0\nfor n in [2, 3, 5]:\n    total = total + n\nprint(total)",r:['10'],h:'El for recorre los elementos de la lista: 2, 3 y 5.',e:'2 + 3 + 5 = 10.'}]},
+
+{tema:'Módulo 2: clases y ventanas con PyQt',
+EJ:[
+{t:'Completa los huecos',d:'La clase Regalo guarda el nombre y el peso, y tiene un método que imprime la etiqueta. Después se crea un regalo y se imprime su etiqueta. Faltan 4 bloques y te sobran 4.',
+ sol:["class Regalo():","    def __init__(self, nombre, peso):","        self.nombre = nombre","        self.peso = peso","    def etiqueta(self):","        print(self.nombre, '-', self.peso, 'kg')","caja = Regalo('Tren', 2)","caja.etiqueta()"],fijas:[0,2,4,5],
+ extra:["def __init__(nombre, peso):","peso = self.peso","caja = Regalo","etiqueta(caja)"],pr:[{}],
+ pista:'El primer parámetro de un método es siempre self. Para guardar un dato en el objeto, self va a la izquierda del igual. Y los métodos se llaman con objeto.método().'},
+{t:'Coloca las sangrías',d:'Un reno empieza con 10 de energía y gasta 4 cada vez que corre. Si le quedan 5 o menos, descansa. Las 3 últimas líneas son el programa principal. Usa los botones ◀ ▶.',
+ sol:["class Reno():","    def __init__(self, nombre):","        self.nombre = nombre","        self.energia = 10","    def correr(self):","        if self.energia > 5:","            self.energia = self.energia - 4","            print(self.nombre, 'corre')","        else:","            print(self.nombre, 'descansa')","rudolf = Reno('Rudolf')","for i in range(3):","    rudolf.correr()"],sang:true,fijas:[],extra:[],pr:[{}],
+ pista:'Los dos def van dentro de la clase, a la misma altura. El código de cada método va un paso más adentro que su def.'},
+{t:'Ordena el programa',d:'La clase Robot es hija de Juguete: hereda el nombre y el método info(), y añade las pilas. El constructor de Robot llama primero al de la clase madre. Te sobran 2 bloques.',
+ sol:["class Juguete():","    def __init__(self, nombre):","        self.nombre = nombre","    def info(self):","        print('Juguete:', self.nombre)","class Robot(Juguete):","    def __init__(self, nombre, pilas):","        super().__init__(nombre)","        self.pilas = pilas","r2 = Robot('R2', 4)","r2.info()","print('Pilas:', r2.pilas)"],fijas:[0,2,10,11],
+ extra:["class Robot():","super().__init__(pilas)"],pr:[{}],
+ pista:'La clase hija lleva el nombre de la madre entre paréntesis. super().__init__() le pasa a la madre el dato que ella necesita: el nombre.'},
+{t:'Encuentra los 2 errores',d:'Al pulsar el botón, el texto de la ventana tiene que cambiar a «¡Te toca a ti!». Hay 2 líneas mal: quítalas y pon las correctas.',ven:true,
+ sol:[QTW,"app = QApplication([])","ventana = QWidget()","ventana.setWindowTitle('Sorteo')","texto = QLabel('¿Quién reparte las uvas?')","boton = QPushButton('Sortear')","linea = QVBoxLayout()","linea.addWidget(texto)","linea.addWidget(boton)","ventana.setLayout(linea)","def sortear():","    texto.setText('¡Te toca a ti!')","boton.clicked.connect(sortear)","ventana.show()","app.exec_()"],fijas:[],
+ ini:[QTW,"app = QApplication([])","ventana = QWidget()","ventana.setWindowTitle('Sorteo')","texto = QLabel('¿Quién reparte las uvas?')","boton = QPushButton('Sortear')","linea = QVBoxLayout()","linea.addWidget(texto)","linea.addWidget(boton)","ventana.setLayout(linea)","def sortear():","texto = '¡Te toca a ti!'","boton.clicked.connect(sortear())","ventana.show()","app.exec_()"],
+ extra:["boton.connect(sortear)","texto.setText = '¡Te toca a ti!'"],pr:[{}],
+ pista:'A connect() se le da el nombre de la función, sin paréntesis: todavía no hay que llamarla. Y el texto de un QLabel se cambia con su método setText().'},
+{t:'Monta tu juego',d:'Tu partida usará un objeto de esta clase. El cesto empieza con 0 puntos, y cada vez que atrapa algo, suma su valor a los puntos que ya tenía. Te sobran 3 bloques.',
+ sol:["class Cesto():","    def __init__(self, jugador, velocidad):","        self.jugador = jugador","        self.velocidad = velocidad","        self.puntos = 0","    def atrapar(self, valor):","        self.puntos = self.puntos + valor","nombre = input('Nombre del jugador: ')","cesto = Cesto(nombre, 6)","cesto.atrapar(10)","cesto.atrapar(-5)","print(cesto.jugador, 'tiene', cesto.puntos, 'puntos')"],fijas:[0,7,9,10,11],
+ extra:["self.puntos = valor","puntos = puntos + valor","def atrapar(valor):"],juego:true,
+ pr:[{'Nombre del jugador: ':'Ana'},{'Nombre del jugador: ':'Leo'}],
+ pista:'Dentro de la clase, los datos del objeto llevan siempre self delante. Para sumar hay que usar los puntos que ya tenía: self.puntos = self.puntos + valor.',
+ datos:(r,prog)=>({jugador:pstr(r.V.jugador??r.V.nombre),pixeles:(Number(r.V.cesto.V.velocidad)||6)*4,prog,tipo:'cesto'}),defecto:{pixeles:24,tipo:'cesto'}},
+{t:'Monta la ventana',esp:'ventana',margen:3,d:'Coloca cada widget en su layout para que tu ventana quede igual que el modelo. Son 3 ventanas. Haz clic en un widget y después en el layout donde va.'}],
+RE:[
+{t:'Tu clase Reno',d:'Crea la clase Reno con las propiedades nombre y velocidad, y un método presentar() que imprima las dos. Después pide el nombre y la velocidad, crea un reno con esos datos y llama a presentar().',
+ ini:"class Reno():\n    def __init__(self, nombre, velocidad):\n        ",sol:["class Reno():","    def __init__(self, nombre, velocidad):","        self.nombre = nombre","        self.velocidad = velocidad","    def presentar(self):","        print(self.nombre, 'corre a', self.velocidad)","n = input('Nombre: ')","v = int(input('Velocidad: '))","reno = Reno(n, v)","reno.presentar()"],
+ com:r=>{if(!(r.V.Reno instanceof Cla))return'Falta crear la clase Reno.';try{const o=r.crea('Reno',['Cometa',9]);if(pstr(o.V.nombre)!=='Cometa'||pstr(o.V.velocidad)!=='9')return'El objeto tiene que guardar los datos en self.nombre y self.velocidad.';const n=r.sal.length;r.met(o,'presentar',[]);const s=r.sal.splice(n).map(x=>x.v).join(' ');if(!s.includes('Cometa')||!s.includes('9'))return'presentar() tiene que imprimir el nombre y la velocidad del propio objeto, con self.'}catch(z){return z instanceof PyErr?`Al crear otro reno y llamar a presentar() sale un error: ${z.message}`:'Revisa la clase.'}return''},
+ pr:[[['Rudolf','80'],['Rudolf','80']],[['Trueno','65'],['Trueno','65']]],pista:'En el constructor guarda los dos datos con self. delante. presentar(self) va dentro de la clase. Fuera, sin sangría, pide los datos y crea el objeto.'},
+{t:'El elfo heredero',d:'Ya tienes hecha la clase Persona. Crea la clase Elfo, hija de Persona, con un método nuevo trabajar() que imprima TRABAJANDO. Después pide un nombre, crea un elfo y llama a saludar() y a trabajar().',ci:true,
+ ini:"class Persona():\n    def __init__(self, nombre):\n        self.nombre = nombre\n    def saludar(self):\n        print('Soy', self.nombre)\n\n",
+ sol:["class Persona():","    def __init__(self, nombre):","        self.nombre = nombre","    def saludar(self):","        print('Soy', self.nombre)","","class Elfo(Persona):","    def trabajar(self):","        print('TRABAJANDO')","n = input('Nombre: ')","elfo = Elfo(n)","elfo.saludar()","elfo.trabajar()"],
+ com:r=>!(r.V.Elfo instanceof Cla)?'Falta crear la clase Elfo.':!r.V.Persona||!r.V.Elfo.es(r.V.Persona)?'Elfo tiene que ser hija de Persona: pon el nombre de la madre entre paréntesis.':!('trabajar' in r.V.Elfo.V)?'El método trabajar() tiene que estar en la clase Elfo.':'',
+ ejm:'Si se escribe: <span class="u">Nilo</span>\nTiene que salir:\nSoy Nilo\nTRABAJANDO',
+ pr:[[['Nilo'],['Soy','Nilo','TRABAJANDO']],[['Trina'],['Soy','Trina','TRABAJANDO']]],pista:'class Elfo(Persona): y dentro solo hace falta def trabajar(self). El constructor y saludar() se heredan, así que no hay que repetirlos.'},
+{t:'El botón de felicitar',d:'La ventana ya está hecha, pero el botón no hace nada. Haz que, al pulsarlo, el texto cambie a «Feliz año». Escribe tu código en el hueco, antes de ventana.show().',ven:true,
+ ini:QTW+"\napp = QApplication([])\nventana = QWidget()\nventana.setWindowTitle('Felicitación')\ntexto = QLabel('Pulsa el botón')\nboton = QPushButton('Felicitar')\nlinea = QVBoxLayout()\nlinea.addWidget(texto)\nlinea.addWidget(boton)\nventana.setLayout(linea)\n\n# Tu código va aquí\n\nventana.show()\napp.exec_()\n",cur:'# Tu código va aquí\n',
+ sol:[QTW,"app = QApplication([])","ventana = QWidget()","ventana.setWindowTitle('Felicitación')","texto = QLabel('Pulsa el botón')","boton = QPushButton('Felicitar')","linea = QVBoxLayout()","linea.addWidget(texto)","linea.addWidget(boton)","ventana.setLayout(linea)","","def felicitar():","    texto.setText('Feliz año')","boton.clicked.connect(felicitar)","","ventana.show()","app.exec_()"],
+ ejm:'Al abrir: <span class="u">Pulsa el botón</span>\nDespués de pulsar «Felicitar»: <span class="u">Feliz año</span>',
+ com:r=>{const f=foto(r);if(f.startsWith('('))return`Todavía falla algo: ${f.slice(1,-1)}.`;if(!f.includes('texto «Pulsa el botón»'))return'Al abrir la ventana tiene que verse «Pulsa el botón».';const b=botones(r)[0];if(!b)return'Ha desaparecido el botón.';if(!b.V.clicked.q.length)return'El botón todavía no está conectado con ninguna función.';const z=r.clic(b);if(z)return`Al pulsar el botón sale un error: ${z.t}: ${z.message}`;return/texto «¡?feliz año[!.]?»/i.test(foto(r))?'':'Al pulsar el botón, el texto no cambia a «Feliz año».'},
+ pr:[[[],[]]],pista:'Crea una función con def que haga texto.setText(…). Después, sin sangría, conéctala: boton.clicked.connect(nombre_de_la_función), sin paréntesis detrás del nombre.'}],
+PR:[
+{p:'¿Qué palabra falta para crear la clase?',c:"____ Regalo():\n    def __init__(self):\n        self.peso = 1",r:['class'],ci:1,h:'Es casi igual que en español.',e:'Las clases se crean con class.'},
+{p:'¿Qué falta para guardar el nombre en el objeto?',c:"class Elfo():\n    def __init__(self, nombre):\n        ____.nombre = nombre",r:['self'],ci:1,h:'Es el primer parámetro de todos los métodos.',e:'self es el propio objeto: self.nombre es su propiedad.'},
+{p:'¿Qué método se ejecuta solo al crear un objeto?',c:"class Reno():\n    def ____(self, nombre):\n        self.nombre = nombre\n\nr = Reno('Rudolf')",r:['__init__','init'],ci:1,h:'Es el constructor. Lleva dos guiones bajos delante y dos detrás.',e:'__init__ es el constructor y se ejecuta al crear el objeto.'},
+{p:'¿Qué imprime?',c:"class Caja():\n    def __init__(self, uvas):\n        self.uvas = uvas\n\na = Caja(12)\nb = Caja(5)\nprint(b.uvas)",r:['5'],h:'Cada objeto guarda sus propios datos.',e:'b se ha creado con 5 uvas. Las 12 son de a.'},
+{p:'¿Qué imprime?',c:"class Caja():\n    def __init__(self):\n        self.uvas = 3\n    def llenar(self):\n        self.uvas = self.uvas + 4\n\nc = Caja()\nc.llenar()\nprint(c.uvas)",r:['7'],h:'Empieza con 3. ¿Qué hace llenar()?',e:'Empieza con 3 y llenar() suma 4: 7.'},
+{p:'¿Qué falta para que Robot sea hija de Juguete?',c:"class Juguete():\n    def sonar(self):\n        print('Bip')\n\nclass Robot(____):\n    def andar(self):\n        print('Ando')",r:['juguete'],ci:1,h:'Entre paréntesis va el nombre de la clase madre.',e:'class Robot(Juguete) hace que Robot herede todo lo de Juguete.'},
+{p:'¿Qué imprime?',c:"class Juguete():\n    def sonar(self):\n        print('Bip')\n\nclass Robot(Juguete):\n    def andar(self):\n        print('Ando')\n\nr = Robot()\nr.sonar()",r:['Bip'],ci:1,h:'Robot no tiene sonar(), pero su clase madre sí.',e:'Robot hereda sonar() de Juguete: imprime Bip.'},
+{p:'¿Qué función falta para llamar al constructor de la madre?',c:"class Robot(Juguete):\n    def __init__(self, nombre, pilas):\n        ____().__init__(nombre)\n        self.pilas = pilas",r:['super'],ci:1,h:'La tienen delante los héroes y los mercados.',e:'super() permite usar los métodos de la clase madre.'},
+{p:'¿Qué widget muestra un texto en la ventana?',c:"texto = ____('¡Feliz año!')",r:['qlabel'],v:'QLabel',ci:1,h:'Empieza por Q. En inglés, «etiqueta» es label.',e:'QLabel muestra un texto. QPushButton es un botón.'},
+{p:'¿Qué falta para conectar el botón con la función?',c:"boton.clicked.____(saludar)",r:['connect'],ci:1,h:'En inglés significa «conectar».',e:'boton.clicked.connect(función) indica qué hacer al pulsar.'},
+{p:'¿Qué layout coloca los widgets uno debajo de otro?',c:"linea = ____()\nlinea.addWidget(texto)\nlinea.addWidget(boton)",r:['qvboxlayout'],v:'QVBoxLayout',ci:1,h:'La V es de vertical. Empieza por Q y termina en BoxLayout.',e:'QVBoxLayout coloca en vertical y QHBoxLayout, en horizontal.'},
+{p:'¿Qué método cambia el texto de un QLabel?',c:"texto = QLabel('Hola')\ntexto.____('Adiós')",r:['settext'],v:'setText',ci:1,h:'«Poner texto», en inglés y todo junto.',e:'setText() cambia el texto del widget.'}]},
+
+{tema:'Módulo 3: trabajo con archivos',
+EJ:[
+{t:'Completa los huecos',d:'El programa abre la carta para leerla, imprime todo el texto y dice cuántas letras tiene, contando espacios. Faltan 3 bloques y te sobran 3.',
+ arch:[{'carta.txt':'Quiero un tren y 12 uvas.'},{'carta.txt':'Solo pido paz.'}],
+ sol:["with open('carta.txt', 'r', encoding='utf-8') as archivo:","    texto = archivo.read()","print(texto)","print('Letras:', len(texto))"],fijas:[3],
+ extra:["with open('carta.txt', 'w', encoding='utf-8') as archivo:","texto = archivo","print('texto')"],pr:[{},{}],
+ pista:'Para leer se usa el modo r. El modo w borra todo lo que había. Y el contenido del archivo se saca con su método read().'},
+{t:'Coloca las sangrías',d:'En cada línea del archivo hay un nombre y las uvas que se ha comido. El programa suma todas las uvas y avisa de quién se ha comido 12. Al final, una sola vez, imprime el total. Usa los botones ◀ ▶.',
+ arch:[{'uvas.txt':'Ana 12\nLeo 9\nEva 12\n'},{'uvas.txt':'Hugo 4\nSara 12\n'}],
+ sol:["total = 0","with open('uvas.txt', 'r', encoding='utf-8') as archivo:","    for linea in archivo:","        datos = linea.split(' ')","        uvas = int(datos[1])","        total = total + uvas","        if uvas == 12:","            print(datos[0], 'se las ha comido todas')","print('Uvas en total:', total)"],sang:true,fijas:[],extra:[],pr:[{},{}],
+ pista:'El for va dentro de with, porque necesita el archivo abierto. Todo lo que se hace con cada línea va dentro del for.'},
+{t:'Ordena el programa',d:'Primero añade un invitado a la lista sin borrar a los demás. Después abre el archivo para leerlo y dice cuántos son. Te sobran 2 bloques.',
+ arch:[{'invitados.txt':'Ana\nLeo\n'},{'invitados.txt':'Sara\n'}],orden:true,
+ sol:["nombre = input('Nombre del invitado: ')","with open('invitados.txt', 'a', encoding='utf-8') as archivo:","    archivo.write(nombre + '\\n')","with open('invitados.txt', 'r', encoding='utf-8') as archivo:","    lineas = archivo.readlines()","print('Ya sois', len(lineas))"],fijas:[],
+ extra:["with open('invitados.txt', 'w', encoding='utf-8') as archivo:","archivo.write(nombre, '\\n')"],
+ pr:[{'Nombre del invitado: ':'Eva'},{'Nombre del invitado: ':'Hugo'}],
+ pista:'El modo a añade al final; el modo w lo borra todo antes. write() admite un solo texto: se une con +.'},
+{t:'Encuentra los 2 errores',d:'El programa pide el nombre de un archivo hasta que encuentra uno que existe. Entonces imprime lo que tiene y lo cierra. Hay 2 líneas mal: quítalas y pon las correctas. Para probarlo, en la carpeta hay un archivo: deseos.txt.',
+ arch:[{'deseos.txt':'Viajar a la Luna'},{'deseos.txt':'Aprender Python'}],orden:true,
+ sol:["while True:","    nombre = input('¿Qué archivo abro? ')","    try:","        archivo = open(nombre, 'r', encoding='utf-8')","        break","    except IOError:","        print('No existe. Prueba otra vez')","print(archivo.read())","archivo.close()"],fijas:[],
+ ini:["while True:","nombre = input('¿Qué archivo abro? ')","try:","archivo = open(nombre, 'w', encoding='utf-8')","break","except IOError:","print('No existe. Prueba otra vez')","print(archivo.read())","nombre.close()"],
+ extra:["archivo = open(nombre, 'a', encoding='utf-8')","close(archivo)"],
+ pr:[{'¿Qué archivo abro? ':['notas.txt','deseos.txt']},{'¿Qué archivo abro? ':['deseos.txt']}],
+ pista:'Con w y con a, si el archivo no existe se crea uno nuevo, y además no se puede leer. Y lo que se cierra es el archivo, no su nombre.'},
+{t:'Monta tu juego',d:'Tu partida guardará los récords en un archivo. guardar() añade una línea con el nombre y los puntos, separados por «;». mejor() lee el archivo línea a línea y devuelve la puntuación más alta. Te sobran 3 bloques.',
+ arch:[{'records.txt':'Rudolf;120\nElfi;80\n'},{'records.txt':'Elfi;30\n'}],
+ sol:["jugador = input('Nombre del jugador: ')","def guardar(nombre, puntos):","    with open('records.txt', 'a', encoding='utf-8') as archivo:","        archivo.write(nombre + ';' + str(puntos) + '\\n')","def mejor():","    maximo = 0","    with open('records.txt', 'r', encoding='utf-8') as archivo:","        for linea in archivo:","            datos = linea.split(';')","            if int(datos[1]) > maximo:","                maximo = int(datos[1])","    return maximo","guardar(jugador, 50)","print('Récord:', mejor())"],fijas:[0,1,4,5,11,12,13],juego:true,
+ extra:["with open('records.txt', 'w', encoding='utf-8') as archivo:","archivo.write(nombre + ';' + puntos + '\\n')","if datos[1] > maximo:"],
+ pr:[{'Nombre del jugador: ':'Ana'},{'Nombre del jugador: ':'Leo'}],
+ pista:'Para añadir sin borrar, modo a. Los puntos son un número: para unirlos a un texto hace falta str(), y para compararlos después de leerlos, int().',
+ valida:r=>/;/.test(pstr(r.V.jugador))?'el nombre no puede llevar punto y coma':'',
+ datos:(r,prog)=>({jugador:pstr(r.V.jugador),pixeles:24,prog,tipo:'records',arch:{'records.txt':'Rudolf;120\nElfi;80\n'}}),defecto:{pixeles:24,tipo:'records',arch:{'records.txt':'Rudolf;120\nElfi;80\n'}}},
+{t:'¿Qué hay en el archivo?',esp:'papel',margen:2,d:'Sigue el programa paso a paso. En cada parada, di cuántas líneas tiene el archivo lista.txt en ese momento. Fíjate bien en el modo con el que se abre.',
+ crea:()=>{const J=baraja2(['tren','puzle','robot','cometa','balón','peonza','bici','muñeca','libro']);return{n:alea(2,4),m:una([['a','w','a'],['w','a','w'],['a','a','w'],['w','a','a']]),e:[alea(1,2),2,alea(1,2)],J}}}],
+RE:[
+{t:'Querido diario',d:'Pide una frase y añádela al final de diario.txt en una línea nueva, sin borrar lo que ya había. Después lee el archivo entero e imprímelo.',
+ arch:[{'diario.txt':'Lunes: nieve\n'},{'diario.txt':'Enero: frío\nFebrero: lluvia\n'}],
+ ini:'',sol:["frase = input('Frase: ')","with open('diario.txt', 'a', encoding='utf-8') as archivo:","    archivo.write(frase + '\\n')","with open('diario.txt', 'r', encoding='utf-8') as archivo:","    print(archivo.read())"],
+ com:(r,d,i,e)=>{const a=e.arch[i]['diario.txt'],b=r.arch['diario.txt']??'';if(!b.startsWith(a.trim()))return'Se ha borrado lo que ya había en el archivo. ¿Has usado el modo a?';return b.slice(a.length).trim()===d[0]?'':'La frase no se ha añadido bien: tiene que ir una sola vez, al final y en su propia línea.'},
+ ejm:'Si se escribe: <span class="u">Martes: sol</span>\nTiene que salir:\nLunes: nieve\nMartes: sol',
+ pr:[[['Martes: sol'],['Lunes','nieve','Martes','sol']],[['Marzo: viento'],['Enero','Febrero','lluvia','Marzo','viento']]],pista:"Hacen falta dos with: uno con modo 'a' para escribir frase + '\\n', y otro con modo 'r' para imprimir archivo.read()."},
+{t:'Cuenta los regalos',d:'En regalos.txt hay un regalo en cada línea. Imprime en la última línea cuántos regalos hay.',ult:true,
+ arch:[{'regalos.txt':'tren\nbici\npuzle\n'},{'regalos.txt':'robot\nlibro\ncometa\nbalón\npatines\n'}],
+ ini:'',sol:["with open('regalos.txt', 'r', encoding='utf-8') as archivo:","    lineas = archivo.readlines()","print('Hay', len(lineas), 'regalos')"],ejm:'Con el archivo de abajo, tiene que salir: 3',
+ pr:[[[],['3']],[[],['5']]],pista:'Abre el archivo con modo r. readlines() devuelve una lista con todas las líneas, y len() cuenta los elementos de una lista.'},
+{t:'Quién ha comido más',d:'En dulces.txt, cada línea tiene un nombre y un número separados por un espacio. Imprime en la última línea el nombre de quien más ha comido.',ult:true,
+ arch:[{'dulces.txt':'Ana 7\nLeo 12\nEva 9\n'},{'dulces.txt':'Sara 15\nHugo 8\n'},{'dulces.txt':'Iker 9\nNoa 10\nLuz 2\n'}],
+ ini:'maximo = 0\n',sol:["maximo = 0","with open('dulces.txt', 'r', encoding='utf-8') as archivo:","    for linea in archivo:","        datos = linea.split(' ')","        if int(datos[1]) > maximo:","            maximo = int(datos[1])","            nombre = datos[0]","print(nombre)"],ejm:'Con el archivo de abajo, tiene que salir: Leo',
+ pr:[[[],['Leo'],['Ana','Eva']],[[],['Sara'],['Hugo']],[[],['Noa'],['Iker','Luz']]],pista:'Recorre el archivo con for y separa cada línea con split. Si int(datos[1]) es mayor que el máximo, guarda el nuevo máximo y también el nombre.'}],
+PR:[
+{p:'¿Qué letra falta para abrir el archivo en modo lectura?',c:"with open('carta.txt', '____') as archivo:\n    print(archivo.read())",r:['r'],ci:1,h:'Es la inicial de «leer» en inglés.',e:'r viene de read: abre el archivo para leer.'},
+{p:'¿Qué letra falta para añadir al final sin borrar?',c:"with open('lista.txt', '____') as archivo:\n    archivo.write('tren')",r:['a'],ci:1,h:'Es la inicial de append.',e:'a viene de append: añade al final.'},
+{p:'¿Qué letra corresponde al modo que borra lo que había?',c:"with open('lista.txt', '____') as archivo:\n    archivo.write('Empiezo de cero')",r:['w'],ci:1,h:'Es la inicial de «escribir» en inglés.',e:'w viene de write: borra el contenido y escribe desde el principio.'},
+{p:'¿Qué método falta para leer todo el texto?',c:"with open('carta.txt', 'r') as archivo:\n    texto = archivo.____()\nprint(texto)",r:['read'],ci:1,h:'«Leer», en inglés.',e:'read() devuelve todo el contenido en un solo texto.'},
+{p:'¿Qué método devuelve una lista con todas las líneas?',c:"with open('lista.txt', 'r') as archivo:\n    lineas = archivo.____()\nprint(len(lineas))",r:['readlines'],ci:1,h:'«Leer líneas», en inglés, todo junto y en plural.',e:'readlines() devuelve una lista: cada línea es un elemento.'},
+{p:'¿Qué palabra falta para que el archivo se cierre solo?',c:"____ open('carta.txt', 'r') as archivo:\n    print(archivo.read())",r:['with'],ci:1,h:'En inglés significa «con».',e:'with cierra el archivo al terminar su bloque.'},
+{p:'¿Qué imprime?',c:"datos = 'Ana 12'.split(' ')\nprint(datos[1])",r:['12'],h:'split(" ") parte el texto por los espacios y devuelve una lista.',e:"La lista es ['Ana', '12']. La posición 1 es 12."},
+{p:'¿Qué imprime?',c:"datos = 'tren;bici;puzle'.split(';')\nprint(len(datos))",r:['3'],h:'¿En cuántos trozos queda partido el texto?',e:'Queda partido en tren, bici y puzle: 3 trozos.'},
+{p:'¿Qué falta para pasar a la línea siguiente?',c:"archivo.write('tren____')\narchivo.write('bici')",r:['\\n'],h:'Es una barra invertida y una letra.',e:'\\n es el salto de línea, como pulsar Intro.'},
+{p:'¿Qué método quita los espacios y los saltos de línea de los bordes?',c:"linea = 'tren\\n'\nprint(linea.____())",r:['strip'],ci:1,h:'En inglés significa «pelar».',e:'strip() limpia los bordes del texto.'},
+{p:'¿Qué método falta para cerrar el archivo?',c:"archivo = open('carta.txt', 'r')\nprint(archivo.read())\narchivo.____()",r:['close'],ci:1,h:'En inglés significa «cerrar».',e:'Si no se usa with, hay que cerrar con close().'},
+{p:'¿Qué error hay que capturar si el archivo no existe?',c:"try:\n    archivo = open('nada.txt', 'r')\nexcept ____:\n    print('No existe')",r:['ioerror','filenotfounderror','oserror'],v:'IOError',ci:1,h:'Empieza por IO, de entrada y salida, y termina en Error.',e:'IOError aparece cuando no se puede abrir un archivo.'}]}];
+;// ---------------- AMPLIACIÓN PS2: 4 ejercicios más (antes de «Monta tu juego») y 12 preguntas más por nivel
+const QTR="from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QPushButton, QRadioButton, QVBoxLayout";
+[[[ // NIVEL 1
+{t:'Completa los huecos',d:'El amigo invisible: la lista ya tiene dos nombres. El programa pide uno más, lo añade, ordena la lista y dice cuántos sois y quién empieza (el primero en orden alfabético). Faltan 2 bloques y te sobran 3.',
+ sol:["amigos = ['Leo', 'Ana']","nuevo = input('¿Quién más juega? ')","amigos.append(nuevo)","amigos.sort()","print('Somos', len(amigos))","print('Empieza', amigos[0])"],fijas:[0,1,4,5],
+ extra:["amigos = amigos + nuevo","nuevo.append(amigos)","amigos.sort"],
+ pr:[{'¿Quién más juega? ':'Eva'},{'¿Quién más juega? ':'Zoe'},{'¿Quién más juega? ':'Abel'}],
+ pista:'append() es un método de la lista: va detrás de amigos y un punto. sort() también, y necesita sus paréntesis para hacer algo.'},
+{t:'Ordena el programa',d:'Cuenta cuántas veces aparece cada regalo en la lista y guarda la cuenta en un diccionario. Al final lo imprime. Te sobran 2 bloques.',
+ sol:["regalos = ['tren', 'bici', 'tren', 'pelota', 'tren']","cuenta = {}","for r in regalos:","    if r in cuenta:","        cuenta[r] = cuenta[r] + 1","    else:","        cuenta[r] = 1","print(cuenta)"],fijas:[0,7],
+ extra:["cuenta = []","cuenta[r] = cuenta + 1"],pr:[{}],
+ pista:'Un diccionario vacío se crea con llaves. Si el regalo ya es una clave, se suma 1 a su valor; si no, se crea con valor 1.'},
+{t:'Encuentra los 2 errores',d:'Reparte los trozos de turrón entre las personas. Si se escriben 0 personas, o algo que no es un número entero, avisa en vez de fallar. Hay 2 líneas mal: quítalas y pon las correctas.',
+ sol:["try:","    trozos = int(input('Trozos de turrón: '))","    personas = int(input('Personas: '))","    print('A cada uno le tocan', trozos // personas)","except ZeroDivisionError:","    print('No puede haber 0 personas')","except ValueError:","    print('Escribe números enteros')"],fijas:[],orden:true,
+ ini:["try:","trozos = int(input('Trozos de turrón: '))","personas = input('Personas: ')","print('A cada uno le tocan', trozos // personas)","except ZeroDivision:","print('No puede haber 0 personas')","except ValueError:","print('Escribe números enteros')"],
+ extra:["personas = int('Personas: ')","print('A cada uno le tocan', trozos / personas)"],
+ pr:[{'Trozos de turrón: ':'12','Personas: ':'4'},{'Trozos de turrón: ':'12','Personas: ':'0'},{'Trozos de turrón: ':'doce'}],
+ pista:'Para dividir, las personas tienen que ser un número: int(). Y el error de dividir entre 0 se llama ZeroDivisionError, con Error al final.'},
+{t:'Coloca las sangrías',d:'Busca un nombre en la agenda. Si está, llama a su número. Si no está, salta KeyError: avisa y pide su número para guardarlo. Al final, una sola vez, dice cuántos contactos hay. Usa los botones ◀ ▶.',
+ sol:["agenda = {'Ana': '600111222', 'Leo': '600333444'}","nombre = input('¿A quién llamas? ')","try:","    numero = agenda[nombre]","    print('Llamando al', numero)","except KeyError:","    print(nombre, 'no está en la agenda')","    agenda[nombre] = input('Su número: ')","print('Contactos:', len(agenda))"],sang:true,fijas:[],extra:[],orden:true,
+ pr:[{'¿A quién llamas? ':'Leo'},{'¿A quién llamas? ':'Eva','Su número: ':'600555666'}],
+ pista:'try y except van a la misma altura. Lo que hay que hacer cuando el nombre no está (avisar y guardarlo) va dentro de except.'}],
+[{p:'¿Qué imprime?',c:"lista = [5, 3, 8]\nprint(lista[2])",r:['8'],h:'Las posiciones empiezan en 0.',e:'Posición 0: 5; posición 1: 3; posición 2: 8.'},
+{p:'¿Qué imprime?',c:"nums = [4, 1, 3]\nnums.sort()\nprint(nums)",r:['[1, 3, 4]','[1,3,4]'],h:'sort() ordena la lista de menor a mayor.',e:'Ordenada, la lista es [1, 3, 4].'},
+{p:'¿Qué imprime?',c:"stock = {'uva': 12}\nprint('uva' in stock)",r:['True'],ci:1,h:'in comprueba si la clave está en el diccionario.',e:'uva es una clave del diccionario: True.'},
+{p:'¿Qué error salta?',c:"stock = {'uva': 12}\nprint(stock['pera'])",r:['keyerror'],v:'KeyError',ci:1,h:'La clave pera no existe. El error lleva «Key» en el nombre.',e:'Pedir una clave que no existe da KeyError.'},
+{p:'¿Qué error salta?',c:"print(int('hola'))",r:['valueerror'],v:'ValueError',ci:1,h:'int() recibe un texto que no es un número.',e:'int() no puede convertir hola: da ValueError.'},
+{p:'¿Qué error salta?',c:"lista = [1, 2, 3]\nprint(lista[3])",r:['indexerror'],v:'IndexError',ci:1,h:'La lista tiene 3 elementos: posiciones 0, 1 y 2.',e:'La posición 3 no existe: IndexError.'},
+{p:'¿Qué imprime?',c:"d = {'a': 1, 'b': 2}\nprint(len(d))",r:['2'],h:'len() cuenta las claves.',e:'Hay dos claves, a y b.'},
+{p:'¿Qué método devuelve todos los valores?',c:"stock = {'uva': 12, 'cava': 2}\nprint(stock.____())",r:['values'],ci:1,h:'«Valores», en inglés.',e:'values() devuelve los valores; keys(), las claves.'},
+{p:'¿Qué imprime?',c:"lista = []\nlista.append('x')\nlista.append('y')\nprint(lista[0])",r:['x'],ci:1,h:'append() añade al final.',e:'x se añade primero, así que está en la posición 0.'},
+{p:'¿Qué imprime?',c:"try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print('cero')",r:['cero'],ci:1,h:'¿Se puede dividir entre 0?',e:'Dividir entre 0 da ZeroDivisionError, así que se ejecuta except.'},
+{p:'¿Qué imprime?',c:"notas = {'Ana': [7, 9]}\nprint(notas['Ana'][1])",r:['9'],h:'Primero saca la lista de Ana y después su posición 1.',e:"notas['Ana'] es [7, 9], y la posición 1 es 9."},
+{p:'¿Qué imprime?',c:"letras = list('uva')\nprint(len(letras))",r:['3'],h:'list() convierte el texto en una lista de letras.',e:"list('uva') es ['u', 'v', 'a']: 3 elementos."}]],
+[[ // NIVEL 2
+{t:'Completa los huecos',d:'La clase Bandeja guarda una lista de turrones. poner() añade uno y cuantos() devuelve cuántos hay. Faltan 3 bloques y te sobran 3.',
+ sol:["class Bandeja():","    def __init__(self):","        self.turrones = []","    def poner(self, nombre):","        self.turrones.append(nombre)","    def cuantos(self):","        return len(self.turrones)","b = Bandeja()","b.poner('almendra')","b.poner('chocolate')","print('Hay', b.cuantos(), 'turrones')"],fijas:[0,1,3,5,7,8,9,10],
+ extra:["turrones = []","self.append(nombre)","return len(turrones)"],pr:[{}],
+ pista:'Todo lo que pertenece al objeto lleva self. delante: la lista es self.turrones, también dentro de poner() y de cuantos().'},
+{t:'Ordena el programa',d:'Reno es hija de Animal: hereda el constructor, pero cambia el método hablar(). Se crea un animal y un reno, y habla cada uno. Te sobran 2 bloques.',
+ sol:["class Animal():","    def __init__(self, nombre):","        self.nombre = nombre","    def hablar(self):","        print(self.nombre, 'hace un ruido')","class Reno(Animal):","    def hablar(self):","        print(self.nombre, 'dice: ¡Jo, jo!')","a = Animal('Gato')","r = Reno('Rudolf')","a.hablar()","r.hablar()"],fijas:[0,8,9,10,11],
+ extra:["class Reno():","def hablar(Animal):"],pr:[{}],
+ pista:'La clase hija lleva a la madre entre paréntesis. Si la hija tiene un método con el mismo nombre, usa el suyo.'},
+{t:'Encuentra los 2 errores',d:'Al pulsar «Pedir», el texto dice qué turrón se ha elegido: el duro si está marcada la primera opción y, si no, el blando. Hay 2 líneas mal: quítalas y pon las correctas.',ven:true,
+ sol:[QTR,"app = QApplication([])","ventana = QWidget()","ventana.setWindowTitle('Postre')","texto = QLabel('¿Qué turrón quieres?')","op1 = QRadioButton('Duro')","op2 = QRadioButton('Blando')","boton = QPushButton('Pedir')","linea = QVBoxLayout()","linea.addWidget(texto)","linea.addWidget(op1)","linea.addWidget(op2)","linea.addWidget(boton)","ventana.setLayout(linea)","def pedir():","    if op1.isChecked():","        texto.setText('Turrón duro, marchando')","    else:","        texto.setText('Turrón blando, marchando')","boton.clicked.connect(pedir)","ventana.show()","app.exec_()"],fijas:[],
+ ini:[QTR,"app = QApplication([])","ventana = QWidget()","ventana.setWindowTitle('Postre')","texto = QLabel('¿Qué turrón quieres?')","op1 = QRadioButton('Duro')","op2 = QRadioButton('Blando')","boton = QPushButton('Pedir')","linea = QVBoxLayout()","linea.addWidget(texto)","linea.addWidget('Duro')","linea.addWidget(op2)","linea.addWidget(boton)","ventana.setLayout(linea)","def pedir():","if op1 == 'Duro':","texto.setText('Turrón duro, marchando')","else:","texto.setText('Turrón blando, marchando')","boton.clicked.connect(pedir)","ventana.show()","app.exec_()"],
+ extra:["if op1.isChecked:","linea.addWidget(Duro)"],pr:[{}],
+ pista:'addWidget() recibe el widget, que está guardado en una variable, no su texto. Y para saber si una opción está marcada se usa su método isChecked(), con paréntesis.'},
+{t:'Coloca las sangrías',d:'Una pila empieza con 2 de carga. Cada vez que se usa, gasta 1 y dice cuánta queda; si ya no tiene, avisa. El programa la usa 3 veces. Usa los botones ◀ ▶.',
+ sol:["class Pila():","    def __init__(self, carga):","        self.carga = carga","    def usar(self):","        if self.carga > 0:","            self.carga = self.carga - 1","            print('Queda', self.carga)","        else:","            print('Sin carga')","p = Pila(2)","for i in range(3):","    p.usar()"],sang:true,fijas:[],extra:[],pr:[{}],
+ pista:'Los dos def van dentro de la clase. El if va dentro de usar(). Las 3 últimas líneas son el programa principal: empiezan sin sangría, salvo lo que repite el for.'}],
+[{p:'¿Qué imprime?',c:"class Gato():\n    def __init__(self):\n        self.vidas = 7\n\ng = Gato()\ng.vidas = g.vidas - 1\nprint(g.vidas)",r:['6'],h:'El gato empieza con 7 vidas.',e:'Se crea con 7 y se le resta 1: 6.'},
+{p:'¿Qué falta para que el método reciba el propio objeto?',c:"class Reno():\n    def correr(____):\n        print('Corro')",r:['self'],ci:1,h:'Es el primer parámetro de todos los métodos.',e:'Todo método recibe primero self, el propio objeto.'},
+{p:'¿Qué imprime?',c:"class A():\n    def hola(self):\n        print('A')\n\nclass B(A):\n    def hola(self):\n        print('B')\n\nB().hola()",r:['B'],ci:1,h:'B tiene su propio método hola().',e:'Si la hija tiene el método, usa el suyo: imprime B.'},
+{p:'¿Qué widget es un botón?',c:"boton = ____('Pulsar')",r:['qpushbutton'],v:'QPushButton',ci:1,h:'Empieza por Q. «Pulsar» en inglés es push.',e:'QPushButton es el botón; QLabel, el texto.'},
+{p:'¿Qué layout coloca los widgets uno al lado del otro?',c:"fila = ____()\nfila.addWidget(si)\nfila.addWidget(no)",r:['qhboxlayout'],v:'QHBoxLayout',ci:1,h:'La H es de horizontal.',e:'QHBoxLayout coloca en horizontal y QVBoxLayout, en vertical.'},
+{p:'¿Qué método añade un widget al layout?',c:"linea = QVBoxLayout()\nlinea.____(texto)",r:['addwidget'],v:'addWidget',ci:1,h:'«Añadir widget», en inglés y todo junto.',e:'addWidget() mete el widget en el layout.'},
+{p:'¿Qué método hace que se vea la ventana?',c:"ventana = QWidget()\nventana.____()",r:['show'],ci:1,h:'«Mostrar», en inglés.',e:'show() muestra la ventana.'},
+{p:'¿Qué método pone el título de la ventana?',c:"ventana.____('Mi app')",r:['setwindowtitle'],v:'setWindowTitle',ci:1,h:'«Poner título de ventana», en inglés y todo junto.',e:'setWindowTitle() cambia el título de arriba.'},
+{p:'¿Qué imprime?',c:"class Caja():\n    def __init__(self, n):\n        self.n = n\n    def doble(self):\n        return self.n * 2\n\nprint(Caja(4).doble())",r:['8'],h:'El objeto se crea con n = 4.',e:'doble() devuelve 4 * 2 = 8.'},
+{p:'¿Qué método dice si una opción está marcada?',c:"if op1.____():\n    print('Marcada')",r:['ischecked'],v:'isChecked',ci:1,h:'«¿Está marcada?», en inglés y todo junto.',e:'isChecked() devuelve True si la opción está marcada.'},
+{p:'¿Cuántos objetos Elfo se crean?',c:"class Elfo():\n    pass\n\na = Elfo()\nb = Elfo()\nc = a",r:['2'],h:'Un objeto se crea cada vez que se llama a la clase con paréntesis.',e:'Elfo() se llama dos veces. c = a no crea otro: es el mismo objeto.'},
+{p:'¿Qué método pone en marcha la aplicación?',c:"app = QApplication([])\nventana.show()\napp.____()",r:['exec_','exec'],v:'exec_',ci:1,h:'«Ejecutar», en inglés, abreviado y con un guion bajo.',e:'exec_() mantiene la ventana abierta y atiende los clics.'}]],
+[[ // NIVEL 3
+{t:'Completa los huecos',d:'Guarda la lista de la compra en compra.txt, un producto en cada línea y borrando lo que hubiera. Después lee el archivo y lo imprime. Faltan 2 bloques y te sobran 3.',
+ arch:[{'compra.txt':'pan\n'}],
+ sol:["compra = ['uvas', 'cava', 'turrón']","with open('compra.txt', 'w', encoding='utf-8') as archivo:","    for producto in compra:","        archivo.write(producto + '\\n')","with open('compra.txt', 'r', encoding='utf-8') as archivo:","    print(archivo.read())"],fijas:[0,2,4,5],
+ extra:["with open('compra.txt', 'a', encoding='utf-8') as archivo:","archivo.write(producto)","archivo.write(compra + '\\n')"],pr:[{}],
+ pista:'Para empezar de cero se usa el modo w. Y cada producto necesita su salto de línea: producto + \'\\n\'.'},
+{t:'Ordena el programa',d:'Cuenta las líneas y las palabras del poema. Las palabras de cada línea están separadas por un espacio. Te sobran 2 bloques.',
+ arch:[{'poema.txt':'Nieva en la sierra\nsuenan las campanas\n'},{'poema.txt':'Feliz año\n'}],
+ sol:["lineas = 0","palabras = 0","with open('poema.txt', 'r', encoding='utf-8') as archivo:","    for linea in archivo:","        lineas = lineas + 1","        palabras = palabras + len(linea.split(' '))","print('Líneas:', lineas)","print('Palabras:', palabras)"],fijas:[0,1,6,7],
+ extra:["for linea in 'poema.txt':","palabras = palabras + len(linea)"],pr:[{},{}],
+ pista:'Se recorre el archivo abierto, no su nombre. split(\' \') parte la línea en palabras, y len() cuenta cuántas son.'},
+{t:'Encuentra los 2 errores',d:'En gastos.txt hay un gasto en cada línea. El programa los suma; si una línea no es un número, avisa y sigue. Hay 2 líneas mal: quítalas y pon las correctas.',
+ arch:[{'gastos.txt':'12\n8\npavo\n5\n'},{'gastos.txt':'20\n'}],orden:true,
+ sol:["total = 0","with open('gastos.txt', 'r', encoding='utf-8') as archivo:","    for linea in archivo:","        try:","            total = total + int(linea.strip())","        except ValueError:","            print('Línea rara:', linea.strip())","print('Gastado:', total)"],fijas:[],
+ ini:["total = 0","with open('gastos.txt', 'w', encoding='utf-8') as archivo:","for linea in archivo:","try:","total = total + linea.strip()","except ValueError:","print('Línea rara:', linea.strip())","print('Gastado:', total)"],
+ extra:["total = total + int(linea[0])","with open('gastos.txt', 'a', encoding='utf-8') as archivo:"],pr:[{},{}],
+ pista:'Para leer se usa el modo r: w borra el archivo. Y lo que se lee es texto: para sumarlo hay que convertirlo con int().'},
+{t:'Coloca las sangrías',d:'Lee notas.txt, donde cada línea es nombre;nota, y escribe en aprobados.txt los nombres con 5 o más. También avisa por pantalla. Al final, una sola vez, imprime Listo. Usa los botones ◀ ▶.',
+ arch:[{'notas.txt':'Ana;7\nLeo;4\nEva;9\n'},{'notas.txt':'Hugo;5\n'}],
+ sol:["with open('notas.txt', 'r', encoding='utf-8') as entrada:","    lineas = entrada.readlines()","with open('aprobados.txt', 'w', encoding='utf-8') as salida:","    for linea in lineas:","        datos = linea.strip().split(';')","        if int(datos[1]) >= 5:","            salida.write(datos[0] + '\\n')","            print('Aprueba', datos[0])","print('Listo')"],sang:true,fijas:[],extra:[],pr:[{},{}],
+ pista:'Para escribir, el archivo tiene que seguir abierto: el for va dentro del segundo with. Lo que se hace con cada aprobado va dentro del if.'}],
+[{p:'¿Qué imprime?',c:"texto = 'uva;pera;kiwi'\nprint(texto.split(';')[2])",r:['kiwi'],ci:1,h:'split() devuelve una lista. Cuenta desde 0.',e:'La lista es uva, pera, kiwi. La posición 2 es kiwi.'},
+{p:'¿Qué imprime?',c:"linea = '  hola  \\n'\nprint(len(linea.strip()))",r:['4'],h:'strip() quita los espacios y el salto de línea de los bordes.',e:'Sin los bordes queda hola: 4 letras.'},
+{p:'¿Qué imprime?',c:"partes = '2024-12-31'.split('-')\nprint(partes[1])",r:['12'],h:'Parte el texto por cada guion.',e:'Las partes son 2024, 12 y 31. La posición 1 es 12.'},
+{p:'¿Qué método escribe texto en el archivo?',c:"with open('a.txt', 'w') as f:\n    f.____('Hola')",r:['write'],ci:1,h:'«Escribir», en inglés.',e:'write() escribe el texto en el archivo.'},
+{p:'¿Cuántas líneas imprime?',c:"print('a' + '\\n' + 'b')",r:['2','2 líneas'],ci:1,h:'\\n es un salto de línea.',e:'El salto de línea parte la salida en dos: a y b.'},
+{p:'¿Qué palabra falta?',c:"with open('carta.txt', 'r') ____ archivo:\n    print(archivo.read())",r:['as'],ci:1,h:'Significa «como».',e:'with open(...) as nombre guarda el archivo abierto en esa variable.'},
+{p:'¿Qué imprime?',c:"datos = 'Leo;9'.split(';')\nprint(int(datos[1]) + 1)",r:['10'],h:'datos[1] es el texto 9.',e:'int(\'9\') + 1 = 10.'},
+{p:'¿Qué falta para que se lean bien las tildes?',c:"open('carta.txt', 'r', ____='utf-8')",r:['encoding'],ci:1,h:'«Codificación», en inglés.',e:"encoding='utf-8' sirve para leer bien las tildes y la ñ."},
+{p:'¿Qué imprime?',c:"print('uva\\n'.strip() + '!')",r:['uva!'],ci:1,h:'strip() quita el salto de línea del final.',e:'Queda uva y se le pega la exclamación: uva!'},
+{p:'lista.txt tiene 3 líneas. ¿Qué imprime?',c:"with open('lista.txt', 'r') as f:\n    print(len(f.readlines()))",r:['3'],h:'readlines() da una lista con una línea en cada elemento.',e:'3 líneas son 3 elementos.'},
+{p:'¿Qué imprime?',c:"linea = 'Ana 12\\n'\nnombre = linea.split(' ')[0]\nprint(nombre)",r:['Ana'],ci:1,h:'Parte la línea por el espacio.',e:'La posición 0 es Ana.'},
+{p:'nada.txt no existe. ¿Qué imprime?',c:"try:\n    open('nada.txt', 'r')\n    print('abierto')\nexcept IOError:\n    print('no existe')",r:['no existe'],ci:1,h:'En modo r, si el archivo no existe, salta un error.',e:'open() falla antes de imprimir abierto, y se ejecuta except.'}]]
+].forEach(([ej,pr],n)=>{NIV[n].EJ.splice(4,0,...ej);NIV[n].PR.push(...pr)});
+
+let EJ,RE,PR,N=0;const pasaA=n=>{N=n;({EJ,RE,PR}=NIV[n])};pasaA(0);
+/*FIN MOTOR*/
+
+const PTS=[200,120,40],CLAVE='reto12uvas-ps2-v2',CPISTA=20,COTRA=40,TRETO=45,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const baraja=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const UVA='<svg viewBox="0 0 40 44" aria-label="uva"><path d="M20 10V2" stroke="#4ade80" stroke-width="3"/><g fill="#c064fa" stroke="#2a0f3d"><circle cx="9" cy="14" r="6"/><circle cx="20" cy="14" r="6"/><circle cx="31" cy="14" r="6"/><circle cx="14.500" cy="24" r="6"/><circle cx="25.500" cy="24" r="6"/><circle cx="20" cy="34" r="6"/></g></svg>';
+let G=null,S=null,reloj=null,bucle=0,sonido=false,ac=null;
+const nuevo=n=>({nombre:n,sg:null,tot:0,seg:0,fase:'taller',ej:0,fallos:0,hecho:false,piezas:null,prog:null,res:[],reto:null,resE:[],falR:[0,0,0],txt:['','',''],t:{ej:[0,0,0,0,0,0],ret:[0,0,0],resumen:0,rosco:0,partida:0},rosco:null,datos:null,partidas:[]});
+const segundos=t=>[...t.ej,...t.ret,t.resumen,t.rosco,t.partida].reduce((a,b)=>a+b,0);
+const guarda=()=>{if(S){S.tot=total();S.seg=segundos(S.t);G.niv[N]=S}try{localStorage.setItem(CLAVE,JSON.stringify(G))}catch(e){}};
+const granTotal=()=>G.niv.reduce((a,s,i)=>a+(s?(S&&i===N?total():s.tot):0),0);
+const lee=()=>{try{return JSON.parse(localStorage.getItem(CLAVE))}catch(e){return null}};
+const suma=a=>a.reduce((x,r)=>x+(r?r.p:0),0),gana=a=>a.filter(r=>r&&r.p>0).length;
+const pTaller=()=>suma(S.res)+suma(S.resE),TEJ=20,tRosco=()=>120+TEJ*gana(S.res)+TRETO*gana(S.resE);
+const uvas=()=>S.rosco?S.rosco.est.filter(e=>e==='ok').length:0;
+const pRosco=()=>S.rosco?uvas()*100+(S.rosco.extra||0):0,pPartida=()=>Math.max(0,...S.partidas);
+const total=()=>pTaller()+pRosco()+pPartida();
+function pita(f,d=.15){if(!sonido)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+const bien=()=>[523,659,784].forEach((f,i)=>setTimeout(()=>pita(f,.25),i*90));
+function barra(){luces();nieva(!S);
+  const f=S?S.fase:'';
+  $('#barra').innerHTML=`<b>El reto de las 12 uvas · PS2${S?' · Nivel '+(N+1):''}</b><div class="pasos">${S?[['taller','1. Taller'],['rosco','2. Rosco'],['partida','3. Partida']].map(([k,t])=>`<span class="${f===k?'on':''}">${t}</span>`).join(''):''}</div>`+
+  (S?(f==='taller'?`<span class="ficha t">Rosco: ${mmss(tRosco())}</span>`:'')+`<span class="ficha" id="pts">Puntos del nivel: ${total()}</span><span class="ficha" id="tot3" style="border-color:var(--ver);color:#bbf7d0">Total: ${granTotal()}</span>`+(f==='rosco'&&!(S.rosco&&S.rosco.fin)?'':'<button class="btn s" id="mn">Niveles</button>'):'')+`<button class="btn s" id="son">Sonido: ${sonido?'sí':'no'}</button>`;
+  $('#son').onclick=()=>{sonido=!sonido;barra();pita(700)};if($('#mn'))$('#mn').onclick=()=>{guarda();menu()}}
+// ---------------- NAVIDAD (solo adorno)
+const QUIETO=matchMedia('(prefers-reduced-motion:reduce)').matches,LUZ=['#f87171','#facc15','#4ade80','#38bdf8','#e879f9'];
+function luces(){const w=innerWidth,n=Math.max(4,Math.round(w/150)),p=w/n;let d='M0 2',b='';
+  for(let i=0;i<n;i++){d+=` Q${(i+.5)*p} 18 ${(i+1)*p} 2`;for(let j=0;j<3;j++){const t=(j+.5)/3,x=(i+t)*p,y=2+32*t*(1-t);b+=`<ellipse cx="${x}" cy="${y+6}" rx="3.600" ry="5.500" fill="${LUZ[(i*3+j)%5]}"/><rect x="${x-2}" y="${y-1}" width="4" height="3" fill="#64748b"/>`}}
+  $('#luces').innerHTML=`<svg viewBox="0 0 ${w} 24"><path d="${d}" fill="none" stroke="#64748b" stroke-width="1.500"/>${b}</svg>`}
+let cae=0,copos=[];
+function nieva(si){const k=$('#nieve'),x=k.getContext('2d');cancelAnimationFrame(cae);cae=0;k.width=innerWidth;k.height=innerHeight;if(!si)return;
+  const n=Math.min(130,Math.round(innerWidth/11));while(copos.length<n)copos.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,f:Math.random()*7});copos.length=n;let a=performance.now();
+  const paso=t=>{const d=Math.min(.05,(t-a)/1000);a=t;x.clearRect(0,0,k.width,k.height);x.fillStyle='#e2e8f0';
+    for(const o of copos){o.y+=(18+o.r*14)*d/k.height;if(o.y>1.02){o.y=-.02;o.x=Math.random()}x.globalAlpha=.25+o.r*.15;x.beginPath();x.arc(o.x*k.width+Math.sin(t/1400+o.f)*12,o.y*k.height,o.r,0,7);x.fill()}
+    if(!QUIETO)cae=requestAnimationFrame(paso)};paso(a)}
+let fuego=0;
+const apaga=()=>{cancelAnimationFrame(fuego);$('#fiesta')?.remove()};
+function fiesta(cohetes){apaga();if(QUIETO)return;const k=document.createElement('canvas');k.id='fiesta';k.setAttribute('aria-hidden','true');document.body.append(k);const x=k.getContext('2d'),W=k.width=innerWidth,H=k.height=innerHeight,P=[],DUR=cohetes?8:4;let a=performance.now(),t=0,prox=0;
+  if(!cohetes)for(let i=0;i<170;i++)P.push({x:Math.random()*W,y:-Math.random()*H*.7-10,vx:(Math.random()-.5)*50,vy:170+Math.random()*170,g:0,c:LUZ[i%5],s:5+Math.random()*6,r:Math.random()*7,v:9,m:9});
+  const paso=n=>{const d=Math.min(.05,(n-a)/1000);a=n;t+=d;x.clearRect(0,0,W,H);
+    if(cohetes&&t>prox&&t<DUR-1.6){prox=t+.45;const cx=W*(.1+Math.random()*.8),cy=H*(.1+Math.random()*.4),c=LUZ[Math.floor(Math.random()*5)];for(let i=0;i<64;i++){const g=i/64*Math.PI*2,v=70+Math.random()*190;P.push({x:cx,y:cy,vx:Math.cos(g)*v,vy:Math.sin(g)*v,g:130,c:i%6?c:'#fff',s:0,v:1.5,m:1.5})}pita(120+Math.random()*80,.3)}
+    for(const p of P){p.v-=d;p.vy+=p.g*d;p.x+=p.vx*d;p.y+=p.vy*d;if(p.v<=0)continue;x.fillStyle=p.c;
+      if(p.s){x.save();x.translate(p.x,p.y);x.rotate(p.r+t*4);x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}else{x.globalAlpha=Math.max(0,p.v/p.m);x.beginPath();x.arc(p.x,p.y,2.4,0,7);x.fill();x.globalAlpha=1}}
+    if(t<DUR)fuego=requestAnimationFrame(paso);else apaga()};fuego=requestAnimationFrame(paso)}
+addEventListener('resize',()=>{luces();nieva(!S)});
+// reloj de campanario que rodea el tiempo del rosco
+const TORRE=(()=>{let r='';for(let i=0;i<60;i++){const g=i*Math.PI/30,l=i%5?19.4:18.4;r+=`<path d="M${50+l*Math.sin(g)} ${51-l*Math.cos(g)}L${50+20.2*Math.sin(g)} ${51-20.2*Math.cos(g)}" stroke="${i%5?'#64748b':'#facc15'}" stroke-width="${i%5?.3:.7}"/>`}
+  return q=>`<svg class="torre" viewBox="0 0 100 100" aria-hidden="true"><path d="M27 29H73V75H27Z" fill="#3b2a24" stroke="#7c5a45" stroke-width=".6"/><path d="M50 16.500L77 31H23Z" fill="#7f1d1d" stroke="#b45309" stroke-width=".6"/><path d="M50 16.500L77 31L73 30.500Q69 32.500 66 29.500Q62 31 59 27Q55 28 50 22.500Q45 28 41 27Q38 31 34 29.500Q31 32.500 27 30.500L23 31Z" fill="#f1f5f9"/><g class="camp"><path d="M47 28Q48 27 48 25Q48 22.500 50 22.500Q52 22.500 52 25Q52 27 53 28Z" fill="#facc15" stroke="#854d0e" stroke-width=".3"/><circle cx="50" cy="28.600" r=".8" fill="#854d0e"/></g><circle cx="50" cy="51" r="21" fill="#0b1224" stroke="#facc15" stroke-width="1"/>${r}<g fill="#facc15" font-size="4" font-family="Georgia,serif" text-anchor="middle"><text x="50" y="37">XII</text><text x="50" y="68">VI</text></g><g id="aguja" transform="rotate(${q} 50 51)"><path d="M50 30.400L51.300 35H48.700Z" fill="#f87171"/></g></svg>`})();
+const giro=q=>((60-q%60)%60)*6;
+// paisaje de la partida: se dibuja una sola vez
+function paisaje(W,H){const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d'),g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1330');g.addColorStop(1,'#24406b');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#cbd5e1';for(let i=0;i<60;i++){x.globalAlpha=.25+(i%4)*.12;x.fillRect((i*197)%W,(i*83)%300+50,2,2)}x.globalAlpha=1;
+  x.fillStyle='#fef3c7';x.beginPath();x.arc(830,115,34,-2.2,1.2);x.quadraticCurveTo(848,104,810,87.5);x.fill();
+  const loma=(c,y,a,f)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=10)x.lineTo(i,y+Math.sin(i/f+a)*22);x.lineTo(W,H);x.fill()};
+  const arbol=(a,b,s)=>{x.fillStyle='#4a2f20';x.fillRect(a-6*s,b-14*s,12*s,16*s);for(let i=0;i<3;i++){const y=b-12*s-i*34*s,w=(52-i*12)*s;x.fillStyle='#14532d';x.beginPath();x.moveTo(a-w,y);x.lineTo(a+w,y);x.lineTo(a,y-56*s);x.fill();x.strokeStyle='#dbeafe';x.lineWidth=3*s;x.beginPath();x.moveTo(a-w,y);x.lineTo(a+w,y);x.stroke();
+      for(let j=0;j<4-i;j++){x.fillStyle=LUZ[(i+j)%5];x.beginPath();x.arc(a+(j-(3-i)/2)*20*s,y-10*s,3.6*s,0,7);x.fill()}}
+    x.fillStyle='#facc15';x.beginPath();for(let i=0;i<10;i++){const r=(i%2?5:12)*s,u=i*Math.PI/5-Math.PI/2;x.lineTo(a+Math.cos(u)*r,b-138*s+Math.sin(u)*r)}x.fill()};
+  loma('#35527f',455,0,120);arbol(90,470,.8);arbol(300,488,.6);arbol(690,486,.65);arbol(880,470,.85);loma('#5b7aa8',510,2,90);loma('#a9bdd9',566,1,140);return k}
+
+// cronómetro por fases: sirve al profesor para saber cuánto se tarda
+let ult=performance.now();
+setInterval(()=>{const a=performance.now(),d=Math.min(3,(a-ult)/1000);ult=a;if(!S)return;
+  if(S.fase==='taller'){if(S.ej<EJ.length)S.t.ej[S.ej]+=d;else if(S.reto!=null)S.t.ret[S.reto]+=d;else S.t.resumen+=d}else if(S.fase==='rosco')S.t.rosco+=d;else if(S.fase==='partida')S.t.partida+=d;
+  if(S.fase!=='fin')guarda()},1000);
+function pinta(){apaga();corre++;clearInterval(reloj);cancelAnimationFrame(bucle);barra();scrollTo(0,0);
+  ({taller:()=>S.ej<EJ.length?taller():S.reto!=null?reto():resumen(),rosco,partida,fin})[S.fase]()}
+
+function inicio(){apaga();S=null;barra();const g=lee();
+  $('#app').innerHTML=`<div class="centro"><h1>El reto de las 12 uvas</h1><p class="sub" style="margin:4px auto 0;font-size:22px;color:var(--oro)">Python Start · 2.º año</p><p class="sub" style="margin:10px auto;font-size:20px">Tres niveles, uno por cada módulo del curso. En todos, primero ganas tiempo, después lo gastas en el rosco y al final juegas.</p>
+  <div class="fila3"><div class="tar" style="border-color:var(--azul)"><b>1. Taller</b>10 ejercicios. Cada uno te da 20 segundos para el rosco. Hay 3 retos extra para ganar más.</div><div class="tar" style="border-color:var(--oro)"><b>2. Rosco</b>12 preguntas, sacadas al azar de 24. Puedes cambiar tiempo por pistas u otra oportunidad.</div><div class="tar" style="border-color:var(--ver)"><b>3. Partida</b>Atrapa uvas y regalos, y esquiva el carbón.</div></div>
+  <form id="f"><label for="nom">Escribe tu nombre para empezar</label><br><input class="campo" id="nom" maxlength="20" autocomplete="off" style="margin:8px 0 14px"><br><button class="btn">Empezar</button></form>
+  ${g&&g.nombre?`<p class="msg av">Hay una partida guardada de <b>${esc(g.nombre)}</b>. <button class="btn s" id="sigue">Continuar</button><br><small>Si empiezas con un nombre nuevo, se borra.</small></p>`:''}</div>`;
+  $('#nom').focus();$('#f').onsubmit=e=>{e.preventDefault();const n=$('#nom').value.trim();if(!n){$('#nom').focus();return}G={nombre:n,niv:[null,null,null]};guarda();menu()};
+  if($('#sigue'))$('#sigue').onclick=()=>{G=g;menu()}}
+const COLN=['var(--azul)','var(--oro)','var(--ver)'],FASE={taller:'En el taller',rosco:'En el rosco',partida:'En la partida',fin:'Terminado'};
+const ayuda=z=>/missing \d+ required|takes \d+ positional|positional arguments? but/.test(z.message)?'Revisa cuántos datos le pasas a la función entre paréntesis: tienen que ser tantos como sus parámetros.':/has unexpected type/.test(z.message)?(/argument 1 .*NoneType/.test(z.message)?'A connect() se le da el nombre de la función, sin paréntesis detrás.':'Ese método espera otro tipo de dato.'):AYUDA[z.t];
+const sigN=()=>{for(let k=1;k<=3;k++){const i=(N+k)%3,s=G.niv[i];if(!s||s.fase!=='fin')return i}return -1};
+const abre=n=>{pasaA(n);S=G.niv[n]||nuevo(G.nombre);while(S.t.ej.length<EJ.length)S.t.ej.push(0);guarda();pinta()};
+function menu(){apaga();corre++;clearInterval(reloj);cancelAnimationFrame(bucle);S=null;barra();scrollTo(0,0);const sig=G.niv.findIndex(s=>!s||s.fase!=='fin');
+  $('#app').innerHTML=`<div class="centro" style="max-width:1000px"><h1>Hola, ${esc(G.nombre)}</h1><p class="sub" style="font-size:20px;margin:10px auto">Total de los tres niveles: <b style="color:var(--oro)">${granTotal()} puntos</b></p><div class="fila3">${NIV.map((v,i)=>{const s=G.niv[i],[m,t]=v.tema.split(': ');return`<div class="tar niv" style="border-color:${COLN[i]}"><b>Nivel ${i+1}</b><span><strong>${m}</strong><br>${t}</span><span class="sub" style="margin:0">${s?`${FASE[s.fase]} · ${s.tot} puntos`:'Sin empezar'}</span><button class="btn ${i===sig?'':'s'}" data-n="${i}">${!s?'Empezar':s.fase==='fin'?'Ver resultado':'Continuar'}</button></div>`}).join('')}</div>${sig<0?'<p class="msg ok"><b>¡Has terminado los tres niveles! Feliz año nuevo.</b></p>':''}</div>`;
+  document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>abre(+b.dataset.n));if(sig<0)fiesta(true);if(sig>=0)document.querySelector(`[data-n="${sig}"]`).focus({preventScroll:true})}
+
+// ---------------- TALLER
+const clase=l=>{l=sin(l);return l.startsWith('print')?'c-p':/^(if|elif|else|while|for|break|try|except|with|continue)\b/.test(l)?'c-c':/^(def|return|import|from|class)\b/.test(l)?'c-f':/input\(/.test(l)?'c-i':'c-v'};
+function prepara(){const e=EJ[S.ej],P=piezasDe(e);S.piezas=P;S.fallos=0;S.hecho=false;S.sg=null;
+  if(e.sang){S.prog=e.sol.map(()=>'f');S.sg=e.sol.map(()=>0);S.orden=[];guarda();return}
+  if(e.ini){S.prog=e.ini.map((l,i)=>i);S.orden=baraja(P.map((_,i)=>i))}
+  else{S.prog=e.sol.map((l,i)=>e.fijas.includes(i)?'f':null);do{S.orden=baraja(P.map((_,i)=>i))}while(S.orden.every((v,i)=>v===i))}guarda()}
+function taller(){if(EJ[S.ej].esp){especial();return}if(!S.piezas)prepara();const e=EJ[S.ej];
+  const rs=ejecuta(e.sol,conMapa(e.pr[0]),opc(e,0)),ej=rs.sal.map(x=>x.k==='p'?esc(x.v):esc(x.p)+`<span class="u">${esc(x.v)}</span>`).join('\n');
+  $('#app').innerHTML=`<h2>Ejercicio ${S.ej+1} de ${EJ.length} · ${e.t}</h2><p class="sub">${e.d}</p><div class="dos"><div><div class="panel ${e.sol.length>8?'largo':''}"><h3>Tu programa</h3><div id="prog"></div></div><div class="acc"><button class="btn" id="ok">Comprobar</button><span class="sub" style="margin:0">Primer intento: 200 puntos · segundo: 120 · tercero o más: 40</span></div><div id="res" aria-live="polite"></div></div>
+  <div>${e.sang?'':'<div class="panel" style="margin-bottom:12px"><h3>Bloques: arrástralos o haz clic</h3><div class="pila" id="pila"></div></div>'}<div class="panel"><h3>Ejemplo de cómo tiene que quedar${e.az?' (los números al azar cambian cada vez)':''}${/input/.test(e.sol.join())?'. En azul, lo que escribe el usuario':''}</h3>${ej?`<div class="cons">${ej}</div>`:''}${e.ven?ventanas(rs,true)+'<p class="sub" style="margin:8px 0 0">Aquí no se puede pulsar. Monta tu programa y prueba tu propia ventana.</p>':''}${e.arch?papeles(e.arch[0],'Al empezar, '):''}</div></div></div>`;
+  $('#ok').onclick=comprueba;bloques();if(S.hecho)superado()}
+function bloques(linea){const e=EJ[S.ej],b=(i)=>`<button class="blq ${clase(S.piezas[i])}" data-i="${i}" ${S.hecho?'disabled':''}>${esc(S.piezas[i])}</button>`;
+  const ind=k=>S.sg?S.sg[k]:sangria(e.sol[k]),mg=k=>`style="margin-left:${ind(k)*30}px"`;
+  $('#prog').innerHTML=S.prog.map((p,k)=>`<div class="linea ${linea===k+1?'mal':''}"><i>${k+1}</i>${S.sg?`<span class="sg"><button data-k="${k}" data-d="-1" aria-label="Línea ${k+1}: quitar sangría" ${S.hecho||S.sg[k]<1?'disabled':''}>◀</button><button data-k="${k}" data-d="1" aria-label="Línea ${k+1}: poner sangría" ${S.hecho||S.sg[k]>3?'disabled':''}>▶</button></span>`:''}${p==='f'?`<span class="blq fijo ${clase(e.sol[k])}" ${mg(k)}>${esc(sin(e.sol[k]))}</span>`:`<div class="hueco ${p==null?'':'lleno'}" data-k="${k}" ${mg(k)}>${p==null?'':b(p)}</div>`}</div>`).join('');
+  if($('#pila'))$('#pila').innerHTML=S.orden.filter(i=>!S.prog.includes(i)).map(b).join('')||'<span class="sub">No quedan bloques.</span>';
+  document.querySelectorAll('.sg button').forEach(x=>x.onclick=()=>{const k=+x.dataset.k,d=x.dataset.d;S.sg[k]+=+d;cambia();const o=document.querySelector(`.sg button[data-k="${k}"][data-d="${d}"]`);(o.disabled?document.querySelector(`.sg button[data-k="${k}"]:not(:disabled)`):o).focus({preventScroll:true})});
+  document.querySelectorAll('button.blq').forEach(x=>{x.onpointerdown=agarra;x.onclick=ev=>{if(ev.detail===0)pulsa(+x.dataset.i)}})}
+function pulsa(i){const k=S.prog.indexOf(i);if(k>=0)S.prog[k]=null;else{const h=S.prog.indexOf(null);if(h<0){avisa('No hay huecos libres: quita antes un bloque del programa.');return}S.prog[h]=i}
+  cambia();const b=document.querySelector(`button.blq[data-i="${i}"]`);if(b)b.focus({preventScroll:true})}
+function cambia(){corre++;$('#res').innerHTML='';pita(600,.08);bloques();guarda()}
+function agarra(ev){if(S.hecho||ev.button)return;const o=ev.currentTarget,i=+o.dataset.i,x0=ev.clientX,y0=ev.clientY,r=o.getBoundingClientRect();let v=null,dest=null;
+  const mira=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&(t.closest('.hueco')||t.closest('.linea')?.querySelector('.hueco')||t.closest('.pila')||t.closest('.panel')?.querySelector('.pila'))};
+  const mueve=e=>{if(!v){if(Math.hypot(e.clientX-x0,e.clientY-y0)<6)return;v=o.cloneNode(true);v.classList.add('vuela');v.style.width=r.width+1+'px';document.body.append(v);o.style.opacity=.3}
+    v.style.left=r.left+e.clientX-x0+'px';v.style.top=r.top+e.clientY-y0+'px';dest?.classList.remove('sobre');dest=mira(e);dest?.classList.add('sobre')};
+  const quita=()=>{removeEventListener('pointermove',mueve);removeEventListener('pointerup',suelta);removeEventListener('pointercancel',cancela);v?.remove();dest?.classList.remove('sobre');o.style.opacity=''};
+  const cancela=()=>quita();
+  const suelta=e=>{const movido=!!v;if(movido)dest=mira(e);const d=dest;quita();if(!movido){pulsa(i);return}if(!d)return;
+    const k=S.prog.indexOf(i);if(d.classList.contains('pila')){if(k>=0){S.prog[k]=null;cambia()}return}
+    const n=+d.dataset.k,antes=S.prog[n];if(k>=0)S.prog[k]=antes;S.prog[n]=i;cambia()};
+  addEventListener('pointermove',mueve);addEventListener('pointerup',suelta);addEventListener('pointercancel',cancela)}
+const avisa=t=>{$('#res').innerHTML=`<div class="msg av">${t}</div>`};
+let corre=0;
+const LIMITE=15;
+const dibV=(o,q)=>{let n=0;const d=o=>{if(o.lay)return`<div class="l${o.lay}">${o.h.map(d).join('')}</div>`;const t=esc(o.tx);return o.t==='QPushButton'||o.t==='QRadioButton'?(i=>o.t==='QPushButton'?`<button type="button" ${q?'tabindex="-1"':`data-w="${i}"`}>${t}</button>`:`<label><input type="radio" name="rv${q?1:0}" ${q?'tabindex="-1"':`data-w="${i}"`} ${o.mar?'checked':''}> ${t}</label>`)(n++):o.hij?`<fieldset>${t?`<legend>${t}</legend>`:''}${d(o.hij)}</fieldset>`:`<span>${t}</span>`};return d(o)};
+const aArbol=o=>o.q.lay?{lay:o.q.lay,h:o.q.h.map(aArbol).filter(Boolean)}:o.q.ocu?null:{t:o.q.t,tx:o.q.tx??'',mar:o.q.mar,hij:o.q.hij&&aArbol(o.q.hij)};
+const marco=(t,x)=>`<div class="vent"><b>${esc(t||'python')}</b><div style="display:flex">${x}</div></div>`;
+function ventanas(r,q){const v=r.ven;if(!v.vent.length)return'';if(!v.ex)return q?'':'<p class="msg av">La ventana se ha cerrado enseguida. ¿Falta app.exec_()?</p>';return v.vent.filter(o=>!o.q.ocu).map(o=>marco(o.q.tit,o.q.hij?dibV(aArbol(o.q.hij),q):'')).join('')+v.msg.map(m=>marco('Mensaje',`<span>${esc(m)}</span>`)).join('')}
+let VIVA=null;
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-w]');if(!b||!VIVA||!$('#vv'))return;const o=botones(VIVA)[+b.dataset.w];if(!o)return;const z=VIVA.clic(o);$('#vv').innerHTML=ventanas(VIVA)+(z?`<p class="msg no">${z.t==='Juego'?'':z.t+': '}${esc(z.message)}</p>`:'');document.querySelector(`[data-w="${b.dataset.w}"]`)?.focus({preventScroll:true})});
+const papeles=(a,p='')=>Object.entries(a).map(([n,t])=>`<div class="papel" style="margin-top:10px"><small>${p}${esc(n)}</small>${esc(t.replace(/\n$/,''))||'<i>(vacío)</i>'}</div>`).join('');
+const visto2=r=>(r.ven.vent.length?`<div id="vv">${ventanas(r)}</div>`:'')+(Object.keys(r.arch).length?papeles(r.arch,'Después de tu prueba, '):'');
+// texto de la consola con las k primeras líneas; al final, el error o la pregunta que espera respuesta
+function pantalla(r,k,fin){const inf=r.err&&r.err.inf,s=r.sal.slice(0,inf?Math.min(k,8):k),cola=fin&&(r.err||r.falta!=null);
+  return`<div class="cons" id="pan" style="margin-top:12px">${s.map(x=>x.k==='p'?esc(x.v):esc(x.p)+`<span class="u">${esc(x.v)}</span>`).join('\n')}${inf&&r.sal.length>8?'\n…':''}${s.length&&cola?'\n':''}${fin&&r.err?`<span class="e">Línea ${r.linea}${r.err.t==='Juego'?'':' · '+r.err.t}: ${esc(r.err.message)}</span>`:''}${fin&&r.falta!=null?`${esc(r.falta)}<form id="fi"><input id="en" autocomplete="off" aria-label="Respuesta"> <button class="btn s">Intro</button></form>`:''}</div>`}
+// ejecuta el programa del alumno pidiéndole los datos; al terminar llama a fin(resultado)
+function prueba(lin,op,tope,R,vivo,fin){const resp=[],t0=Date.now()/1000,az=Array.from({length:60},Math.random);let visto=0,pausas=0;
+  const pon=x=>{R.innerHTML=x;const p=$('#pan');p.scrollTop=p.scrollHeight};
+  const paso=()=>{if(!vivo())return;let k=0;const r=ejecuta(lin,p=>{if(k<resp.length)return resp[k++];if(k>=tope)throw juego(tope===LIMITE?'El programa pide datos sin parar. Revisa cuándo termina el ciclo.':'El programa pide más datos de los que dice el enunciado.');throw new Falta(p)},{...op,azar:az,t0});
+    const acaba=()=>{visto=r.sal.length;pausas=r.dur;pon((r.sal.length||r.err||r.falta!=null||!r.ven.vent.length?pantalla(r,visto,true):'<div id="pan"></div>')+(r.falta==null?visto2(r):''));if(r.falta==null){VIVA=r;fin(r);return}
+      $('#en').focus();$('#fi').onsubmit=ev=>{ev.preventDefault();resp.push({v:$('#en').value,t:Date.now()/1000-t0});paso()}};
+    if(r.dur<=pausas||(r.err&&r.err.inf)){acaba();return}
+    const prisa=Math.min(1,8/(r.dur-pausas));let T=pausas;        // como mucho, 8 segundos de espera
+    const trozo=()=>{if(!vivo())return;pon(pantalla(r,r.sal.filter(x=>x.t<=T).length,false));const s=r.sal.find(x=>x.t>T),n=s?s.t:r.dur;if(n<=T){acaba();return}setTimeout(()=>{T=n;trozo()},(n-T)*prisa*1000)};trozo()};
+  paso()}
+const AYUDA={NameError:'Usas una variable que todavía no existe. ¿Está creada en una línea anterior? ¿Le faltan comillas a un texto?',TypeError:'Estás mezclando tipos de dato que no encajan, como un texto y un número.',ValueError:'Un dato no tiene el valor esperado. int(), por ejemplo, solo convierte textos que sean números enteros.',IndexError:'Pides una posición que no existe. Recuerda que se empieza a contar en 0.',KeyError:'Esa clave no está en el diccionario.',FileNotFoundError:'Ese archivo no existe. Revisa el nombre y las comillas.',UnsupportedOperation:'El archivo está abierto en un modo que no permite hacer eso. Revisa si hace falta r, w o a.',RuntimeError:'super() solo se puede usar dentro de un método.',SyntaxError:'La línea está mal escrita. Revisa comillas, paréntesis, signos y dos puntos.',IndentationError:'Revisa la sangría: lo que va dentro de if, else, for, while, try, with, class o def necesita 4 espacios más, y lo demás, ninguno de más.',Juego:'',ModuleNotFoundError:'Ese módulo no existe. Revisa el nombre.',ImportError:'Ese módulo no tiene esa función. Revisa el nombre.',UnboundLocalError:'Dentro de la función, esa variable es local y todavía no tiene valor.',ZeroDivisionError:'No se puede dividir entre 0.',AttributeError:'Ese objeto no tiene esa propiedad o ese método. Revisa el nombre y lo que hay delante del punto.'};
+function comprueba(){const e=EJ[S.ej];if(S.prog.includes(null)){avisa('Todavía quedan huecos por rellenar. Este intento no cuenta.');return}
+  if(S.sg&&S.sg.every(x=>!x)){avisa('Todavía no has movido ninguna línea. Este intento no cuenta.');return}
+  const prog=S.prog.map((p,k)=>pone(p==='f'?e.sol[k]:S.piezas[p],S.sg?S.sg[k]:sangria(e.sol[k]))),mio=++corre,R=$('#res');bloques();
+  prueba(prog,{mod:e.mod,arch:e.arch&&e.arch[0]},LIMITE,R,()=>mio===corre,r=>{const mal=corrige(e,prog);
+    const otra=t=>{R.innerHTML+=`<div class="msg av">El programa está bien montado, pero ${t}. Pulsa «Comprobar» y prueba otra vez: este intento no cuenta.</div>`;R.lastElementChild.scrollIntoView({block:'nearest'})};
+    if(!mal&&r.err){otra('ha fallado por lo que has escrito al probarlo');return}
+    if(!mal&&e.juego){const v=e.valida&&e.valida(r);if(v){otra(v);return}S.datos=e.datos(r,prog);S.datos.jugador=(S.datos.jugador.trim()||S.nombre).slice(0,20)}
+    if(!mal){const p=PTS[Math.min(S.fallos,2)];S.res[S.ej]={p,n:S.fallos+1};S.hecho=true;guarda();barra();bloques();superado();bien();return}
+    S.fallos++;guarda();pita(160,.4);if(mal.err)bloques(mal.linea);
+    const ent=Object.entries(mal.m).filter(([a,b])=>b.length).map(([a,b])=>esc(a+(Array.isArray(b)?b.join(', después '):b))).join('\n');
+    R.innerHTML+=`<div class="msg no"><b>Todavía no.</b> ${mal.err?(mal.err.inf?'Mira qué tiene que cambiar en cada vuelta para que el ciclo termine.':ayuda(mal.err)||'Revisa esa línea.')+(r.err?'':` Con otros datos da error en la línea ${mal.linea}: ${esc(mal.err.message)}`):mal.di?esc(mal.di):mal.va?`La variable <b>${mal.va}</b> debería valer ${esc(mal.esp)}, pero vale ${esc(mal.sale)}.`:`El programa funciona, pero el resultado no es el que se pide.<pre>${ent?`Si el usuario escribe:\n${ent}\n\n`:''}${mal.i!=null&&e.arch?`Con este archivo:\n${Object.entries(e.arch[mal.i]).map(([n,t])=>esc(n+'\n'+t)).join('\n')}\n`:''}${e.ven?'La ventana debería ser así:':'Debería salir:'}\n${esc(mal.esp)}\n\n${e.ven?'Y es así:':'Y sale:'}\n${esc(mal.sale)}</pre>`}${S.fallos>=2?`<p style="margin:8px 0 0"><b>Pista:</b> ${e.pista}</p>`:''}</div>${S.fallos>=4?'<div class="acc"><button class="btn s" id="sal">Ver la solución y seguir (0 puntos)</button></div>':''}`;
+    if($('#sal'))$('#sal').onclick=()=>{S.res[S.ej]={p:0,n:S.fallos};S.hecho=true;
+      const libres=S.piezas.map((l,i)=>i);if(S.sg)S.sg=e.sol.map(sangria);S.prog=e.sol.map((l,k)=>{if(S.sg||e.fijas.includes(k))return'f';const j=libres.findIndex(i=>S.piezas[i]===sin(l));return libres.splice(j,1)[0]});
+      if(e.juego)S.datos={jugador:S.nombre,...e.defecto,...(e.defecto.uva==null?{prog:e.sol}:{})};guarda();barra();bloques();$('#res').innerHTML='';superado()};
+    R.lastElementChild.scrollIntoView({block:'nearest'})})}
+function superado(){const r=S.res[S.ej];$('#ok').disabled=true;
+  $('#res').insertAdjacentHTML('beforeend',`<div class="msg ${r.p?'ok':'av'}"><b>${r.p?`¡Correcto! +${r.p} puntos y +${TEJ} segundos para el rosco`:'Esta es la solución. Léela con calma antes de seguir.'}</b></div><div class="acc"><button class="btn" id="sig">${S.ej<EJ.length-1?'Siguiente ejercicio':'Terminar el taller'}</button></div>`);
+  $('#sig').onclick=()=>{S.ej++;S.piezas=null;guarda();pinta()};$('#sig').focus({preventScroll:true});$('#sig').scrollIntoView({block:'nearest'})}
+function resumen(){const n=gana(S.res),m=gana(S.resE),prox=RE.findIndex((_,i)=>!S.resE[i]);
+  const fila=(t,r)=>`<tr><td>${t}</td><td>${r.n}</td><td>${r.p}</td></tr>`;
+  $('#app').innerHTML=`<div class="centro" style="margin-top:0"><h1>¡Taller terminado!</h1><table style="margin-top:12px"><tr><th>Ejercicio</th><th>Intentos</th><th>Puntos</th></tr>${S.res.map((r,i)=>fila(`${i+1}. ${EJ[i].t}`,r)).join('')}${S.resE.map((r,i)=>r?fila(`Reto ${i+1}. ${RE[i].t}`,r):'').join('')}<tr class="tot"><td>Tiempo para el rosco</td><td colspan="2">${mmss(tRosco())}</td></tr></table>
+  ${prox>=0?`<div class="msg av" style="text-align:left"><b>Reto extra ${prox+1} de 3 · ${RE[prox].t}</b> (voluntario)<br>Aquí escribes tú el código. Si lo resuelves, ganas ${TRETO} segundos más para el rosco y hasta 200 puntos.<div class="acc"><button class="btn n" id="rx">Hacer el reto</button></div></div>`:'<p class="msg ok">Has terminado todos los retos extra.</p>'}
+  <p class="sub" style="margin:14px auto">En el rosco puedes cambiar tiempo por una pista (${CPISTA} s) o por otra oportunidad (${COTRA} s). Cuando empieces, ya no podrás volver a los retos.</p><button class="btn" id="b">Empezar el rosco</button></div>`;
+  if($('#rx'))$('#rx').onclick=()=>{S.reto=prox;S.fallos=S.falR[prox];S.hecho=false;if(!S.txt[prox])S.txt[prox]=RE[prox].ini;guarda();pinta()};
+  $('#b').onclick=()=>{S.fase='rosco';S.rosco={orden:baraja(PR.map((_,i)=>i)).slice(0,12),est:Array(12).fill(''),pis:Array(12).fill(false),otra:Array(12).fill(false),gasto:0,i:0,q:tRosco(),extra:0,fin:false};guarda();pinta()}}
+// ---------------- PRUEBAS ESPECIALES
+const ptsEsp=()=>PTS[Math.min(2,Math.floor(S.fallos/EJ[S.ej].margen))];
+function especial(){const e=EJ[S.ej];if(!S.piezas||!S.esp||S.esp.t!==e.esp){S.piezas=[];S.fallos=0;S.hecho=false;
+    S.esp={t:e.esp,k:0,f:0,...(e.esp==='almacen'||e.esp==='papel'?e.crea():{p:null,vista:false})};guarda()}
+  ({almacen,ventana,papel})[e.esp](e);if(S.hecho)superado()}
+const cabeza=e=>`<h2>Ejercicio ${S.ej+1} de ${EJ.length} · ${e.t}</h2><p class="sub">${e.d}</p>`;
+const ganaEsp=p=>{S.res[S.ej]={p,n:S.fallos+1};S.hecho=true;guarda();barra()};
+const nota3=m=>`${m===3?'200 puntos con 2 fallos como mucho · 120 con hasta 5 · 40 con más':'200 puntos con 1 fallo como mucho · 120 con 2 o 3 · 40 con más'}`;
+function almacen(e){const Z=S.esp,Q=Z.q,fin=Z.k>=Q.length,ev=x=>ejecuta([...Z.c,'resultado = '+x],()=>''),val=x=>ev(x).V.resultado;
+  $('#app').innerHTML=`${cabeza(e)}<div class="dos"><div><div class="panel"><h3>El diccionario</h3><div class="traza" style="font-size:16px">${Z.c.map(x=>`<div>${esc(x)}</div>`).join('')}</div></div><p class="sub" style="margin-top:10px">${nota3(2)}</p></div>
+  <div><div class="cajon">${Q.map((q,i)=>`<div class="${i<Z.k?'ab':i===Z.k?'act':'fu'}"><span>${i<=Z.k||fin?q[0]:'Cajón cerrado'}</span>${i<Z.k?`<code>${esc(pstr(val(q[1])))}</code>`:''}</div>`).join('')}</div>${fin?'<button id="ok" hidden></button>':`<form id="fa" class="panel" style="margin-top:12px"><h3><label for="ex">Expresión para abrir el cajón ${Z.k+1}</label></h3><input class="campo" id="ex" autocomplete="off" spellcheck="false" value="almacen" style="max-width:none;font:600 19px Consolas,monospace"><div class="acc"><button class="btn" id="ok">Abrir el cajón</button></div></form>`}<div id="res" aria-live="polite"></div></div></div>`;
+  if(fin)return;const I=$('#ex');I.focus({preventScroll:true});I.setSelectionRange(99,99);
+  const sigue=()=>{Z.k++;Z.f=0;if(Z.k>=Q.length)ganaEsp(ptsEsp());guarda();almacen(e);if(S.hecho)superado()};
+  $('#fa').onsubmit=x=>{x.preventDefault();const t=I.value.trim();if(!t||t==='almacen'){avisa('Añade las claves entre corchetes. Este intento no cuenta.');return}
+    const r=ev(t),q=Q[Z.k],v=r.V.resultado;if(!r.err&&!/almacen/.test(t)){avisa('El dato tiene que salir del diccionario: usa almacen en la expresión. Este intento no cuenta.');return}
+    if(!r.err&&igual(v,val(q[1]))&&tipo(v)===tipo(val(q[1]))){bien();sigue();return}
+    S.fallos++;Z.f++;guarda();pita(160,.4);const ayu=Z.f>=2?`<p style="margin:8px 0 0"><b>Pista:</b> ${q[2]}</p>`:'';
+    $('#res').innerHTML=Z.f>=4?`<div class="msg av"><b>Se abría así:</b> <code>${esc(q[1])}</code><br>${q[2]}</div><div class="acc"><button class="btn" id="en2">Entendido</button></div>`:`<div class="msg no"><b>El cajón no se abre.</b> ${r.err?`${r.err.t==='Juego'?'':r.err.t+': '}${esc(r.err.message)}. ${AYUDA[r.err.t]||''}`:`Esa expresión da: ${esc(repr(v))}`}${ayu}</div>`;
+    if($('#en2')){$('#ok').disabled=I.disabled=true;$('#en2').onclick=sigue;$('#en2').focus()}else I.focus()}}
+function ventana(e){const Z=S.esp,V=VENTANAS[Z.k],n=V.b.length;if(!Z.p)Z.p={m:'V',t:Array(n).fill('H'),b:V.b.map(()=>[])};const p=Z.p;let sel=null;const LN={V:'QVBoxLayout',H:'QHBoxLayout'};
+  $('#app').innerHTML=`${cabeza(e)}<div class="dos"><div><div class="panel"><h3>Ventana ${Z.k+1} de 3 · Widgets sin colocar</h3><div class="ord" id="sin" style="min-height:38px"></div></div><div class="panel" style="margin-top:12px"><h3>Layouts: haz clic en el nombre para cambiar entre vertical y horizontal</h3><div id="lys" style="display:grid;gap:8px"></div></div><div class="acc"><button class="btn" id="ok">Comprobar</button><span class="sub" style="margin:0">${nota3(3)}</span></div></div>
+  <div><div class="panel"><h3>Modelo</h3>${marco(V.tit,dibV(arbolV(V,V),true))}</div><div class="panel" style="margin-top:12px"><h3>Tu ventana</h3><div id="mia"></div></div><div id="res" aria-live="polite"></div></div></div>`;
+  const no=()=>S.hecho||Z.ok,W=i=>`<button class="wid ${sel===i?'sel':''}" data-v="${i}" aria-pressed="${sel===i}" ${no()?'disabled':''}>${V.w[i][0]}: ${esc(V.w[i][1])}</button>`;
+  function pintaV(){const pu=p.b.flat();$('#sin').innerHTML=V.w.map((_,i)=>i).filter(i=>!pu.includes(i)).map(W).join('')||'<span class="sub">Todos colocados. Para mover uno, haz clic en él y después en otro layout.</span>';
+    $('#lys').innerHTML=`<div><button class="tip" data-t="m" ${no()?'disabled':''}>principal = ${LN[p.m]}()</button></div>`+p.b.map((x,i)=>`<div style="margin-left:26px"><button class="tip" data-t="${i}" ${no()?'disabled':''}>linea${i+1} = ${LN[p.t[i]]}()</button><div class="lay ${sel!=null?'eli':''}" data-l="${i}" role="button" tabindex="0" aria-label="Poner en linea${i+1}" style="margin-top:4px">${x.map(W).join('')||'<span class="sub" style="margin:0">vacío</span>'}</div></div>`).join('');
+    $('#mia').innerHTML=marco(V.tit,dibV(arbolV(V,p),true));
+    document.querySelectorAll('[data-v]').forEach(b=>b.onclick=ev=>{const i=+b.dataset.v;if(sel!=null&&sel!==i&&b.closest('.lay'))return;ev.stopPropagation();sel=sel===i?null:i;pintaV();document.querySelector(`[data-v="${i}"]`).focus({preventScroll:true})});
+    document.querySelectorAll('[data-l]').forEach(b=>{b.onclick=()=>{if(no())return;if(sel==null){avisa('Primero haz clic en un widget.');return}p.b=p.b.map(x=>x.filter(z=>z!==sel));p.b[b.dataset.l].push(sel);sel=null;$('#res').innerHTML='';pita(600,.08);guarda();pintaV()};b.onkeydown=ev=>{if(ev.target===b&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();b.onclick()}}});
+    document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t,f=x=>x==='V'?'H':'V';if(k==='m')p.m=f(p.m);else p.t[k]=f(p.t[k]);$('#res').innerHTML='';guarda();pintaV();document.querySelector(`[data-t="${k}"]`).focus({preventScroll:true})})}
+  pintaV();
+  const gana=()=>{bien();if(Z.k<2){Z.ok=true;pintaV();$('#ok').disabled=true;$('#res').innerHTML='<div class="msg ok"><b>¡Igual que el modelo!</b></div><div class="acc"><button class="btn" id="otro">Siguiente ventana</button></div>';$('#otro').onclick=()=>{Z.k++;Z.f=0;Z.p=null;Z.ok=false;guarda();pinta()};$('#otro').focus({preventScroll:true});$('#otro').scrollIntoView({block:'nearest'})}else{ganaEsp(Z.vista?0:ptsEsp());pintaV();superado()}};
+  if(Z.ok&&!S.hecho){Z.ok=false;pintaV()}
+  $('#ok').onclick=()=>{if(p.b.flat().length<V.w.length){avisa('Faltan widgets por colocar. Este intento no cuenta.');return}
+    if(normal(arbolV(V,p))===normal(arbolV(V,V))){$('#res').innerHTML='';gana();return}
+    S.fallos++;Z.f++;guarda();pita(160,.4);$('#res').innerHTML=`<div class="msg no"><b>Todavía no es igual que el modelo.</b> Compara las dos ventanas: el sitio y el orden de cada widget.${Z.f>=2?`<p style="margin:8px 0 0"><b>Pista:</b> ${V.ay}</p>`:''}</div>${Z.f>=4?'<div class="acc"><button class="btn s" id="sal">Ver la solución de esta ventana (la prueba valdrá 0 puntos)</button></div>':''}`;
+    if($('#sal'))$('#sal').onclick=()=>{Z.vista=true;Z.p={m:V.m,t:[...V.t],b:V.b.map(x=>[...x])};Object.assign(p,Z.p);$('#res').innerHTML='';pintaV();gana()};$('#res').scrollIntoView({block:'nearest'})}}
+function papel(e){const Z=S.esp,{cod,P}=papelPasos(Z),fin=Z.k>=P.length,[l,q,x,ex]=P[Math.min(Z.k,P.length-1)],an=Z.k?P[Z.k-1]:null,f=an?an[4]:Z.J.slice(0,Z.n),num=/^\d+$/.test(x);
+  $('#app').innerHTML=`${cabeza(e)}<div class="dos"><div class="panel"><h3>Programa · La línea amarilla es la parada</h3><div class="traza" style="font-size:16px">${cod.map((t,i)=>`<div class="${!fin&&i+1===l?'va':''}"><i>${i+1}</i>${esc(t)}</div>`).join('')}</div></div>
+  <div>${papeles({'lista.txt':f.join('\n')},an?`Después de la línea ${an[0]}, `:'Al empezar, ').replace('margin-top:10px','')}<div class="panel" style="margin-top:12px"><h3>Parada ${Math.min(Z.k+1,P.length)} de ${P.length}</h3>${fin?`<div class="cons">${esc(x)}</div><button id="ok" hidden></button>`:`<form id="ft"><label for="vt" style="font-size:20px">Línea ${l}. ${q}</label><div class="acc"><input class="campo" id="vt" autocomplete="off" ${num?'inputmode="numeric"':''} style="width:170px;font:700 22px Consolas,monospace"><button class="btn" id="ok">Siguiente parada</button></div></form>`}<p class="sub" style="margin:10px 0 0">${nota3(2)}</p></div><div id="res" aria-live="polite"></div></div></div>`;
+  if(fin)return;$('#vt').focus({preventScroll:true});$('#ft').onsubmit=ev=>{ev.preventDefault();const s=limpia($('#vt').value);if(!s){avisa('Escribe una respuesta. Este intento no cuenta.');return}
+    const sigue=()=>{Z.k++;Z.f=0;if(Z.k>=P.length){ganaEsp(ptsEsp());bien()}guarda();papel(e);if(S.hecho)superado()};
+    if(s.toLowerCase()===x.toLowerCase()){pita(700,.1);sigue();return}
+    S.fallos++;Z.f++;guarda();pita(160,.4);if(Z.f<2){$('#res').innerHTML=`<div class="msg no"><b>No es ${esc(s.slice(0,20))}.</b> Fíjate en el modo con el que se abre el archivo y en lo que ya había.</div>`;$('#vt').select();return}
+    $('#ok').disabled=$('#vt').disabled=true;$('#res').innerHTML=`<div class="msg av"><b>Era ${esc(x)}.</b> ${ex}</div><div class="acc"><button class="btn" id="en2">Entendido</button></div>`;$('#en2').onclick=sigue;$('#en2').focus()}}
+// ---------------- RETOS EXTRA
+function reto(){const e=RE[S.reto],[d,v]=e.pr[0];let mio=0;
+  $('#app').innerHTML=`<h2>Reto extra ${S.reto+1} de 3 · ${e.t}</h2><p class="sub">${e.d}</p><div class="dos"><div><div class="panel"><h3><label for="cod">Escribe aquí tu programa</label></h3><textarea id="cod" class="cons" spellcheck="false" autocapitalize="off" rows="${e.ven?19:12}" style="width:100%;color:var(--tx);font-size:18px;resize:vertical;white-space:pre;overflow:auto"></textarea></div>
+  <div class="acc"><button class="btn" id="ok">Comprobar</button><button class="btn s" id="dej">Volver sin terminar</button></div></div>
+  <div><div class="panel"><h3>Ejemplo</h3><div class="cons">${e.ejm||`Si se escribe: <span class="u">${d.map(esc).join('</span> y después <span class="u">')}</span>\nTiene que salir: ${v.map(esc).join(' y ')}`}</div><p class="sub" style="margin:8px 0 0">${e.ven?'Cuando lo pruebes, podrás pulsar el botón de tu ventana.':'Puedes añadir el texto que quieras alrededor del resultado.'}</p>${e.arch?papeles(e.arch[0],'Al empezar, '):''}</div>${Object.entries(e.mod||{}).map(([n,l])=>`<div class="panel" style="margin-top:12px"><h3>Módulo ${n}.py (ya está hecho)</h3><div class="cons">${esc(l.join('\n'))}</div></div>`).join('')}<div id="res" aria-live="polite"></div></div></div>`;
+  const c=$('#cod');c.value=S.txt[S.reto];c.oninput=()=>{S.txt[S.reto]=c.value;mio++;corre++;if(!S.hecho)$('#res').innerHTML=''};c.focus();{const p=e.cur&&c.value.includes(e.cur)?c.value.indexOf(e.cur)+e.cur.length:c.value.length;c.setSelectionRange(p,p)}
+  // Tab pone 4 espacios, Intro mantiene la sangría y Retroceso la quita entera (Escape y después Tab para salir del cuadro)
+  let libre=false;c.onblur=()=>{libre=false};c.onkeydown=ev=>{if(c.readOnly)return;if(ev.key==='Escape'){libre=true;return}const i=c.selectionStart,j=c.selectionEnd,ini=c.value.lastIndexOf('\n',i-1)+1,an=c.value.slice(ini,i);
+    const mete=t=>{ev.preventDefault();if(!document.execCommand('insertText',false,t)){c.setRangeText(t,i,j,'end');c.oninput()}};
+    if(ev.key==='Tab'&&!libre){if(ev.shiftKey){ev.preventDefault();const q=/^ {1,4}/.exec(c.value.slice(ini));if(q){c.setRangeText('',ini,ini+q[0].length,'preserve');c.oninput()}}else mete('    ')}
+    else if(ev.key==='Enter'&&!ev.ctrlKey&&!ev.metaKey){const s=/^ */.exec(an)[0]+(/:\s*(#.*)?$/.test(an)?'    ':'');if(s)mete('\n'+s)}
+    else if(ev.key==='Backspace'&&i===j&&/^( {4})+$/.test(an)){ev.preventDefault();c.setRangeText('',i-4,i,'end');c.oninput()}};
+  $('#dej').onclick=()=>{S.falR[S.reto]=S.fallos;S.reto=null;guarda();pinta()};
+  const gane=()=>{const r=S.resE[S.reto];$('#ok').disabled=$('#dej').disabled=c.readOnly=true;$('#res').insertAdjacentHTML('beforeend',`<div class="msg ${r.p?'ok':'av'}"><b>${r.p?`¡Correcto! +${r.p} puntos y +${TRETO} segundos para el rosco`:'Esta es una solución. Léela con calma antes de seguir.'}</b></div><div class="acc"><button class="btn" id="sig">Continuar</button></div>`);$('#sig').onclick=()=>{S.reto=null;guarda();pinta()};$('#sig').focus()};
+  if(S.hecho){gane();return}
+  $('#ok').onclick=()=>{const lin=c.value.replace(/\r/g,'').split('\n'),yo=++mio,R=$('#res');
+    if(lin.join('\n').trim()===e.ini.trim()){avisa('Todavía no has escrito nada. Este intento no cuenta.');return}
+    corre++;prueba(lin,{mod:e.mod,arch:e.arch&&e.arch[0]},e.libre?LIMITE:d.length,R,()=>yo===mio&&document.contains(R),r=>{
+      const mal=corrigeReto(e,lin);
+      if(!mal&&r.err){R.innerHTML+='<div class="msg av">El programa está bien, pero ha fallado por lo que has escrito al probarlo. Pulsa «Comprobar» otra vez: este intento no cuenta.</div>';return}
+      if(!mal){S.resE[S.reto]={p:PTS[Math.min(S.fallos,2)],n:S.fallos+1};S.hecho=true;guarda();barra();gane();bien();return}
+      const gratis=mal.err&&['Juego','SyntaxError','IndentationError'].includes(mal.err.t);if(!gratis)S.fallos++;guarda();pita(160,.4);
+      R.innerHTML+=`<div class="msg ${gratis?'av':'no'}"><b>${gratis?'Hay algo mal escrito. Este intento no cuenta.':'Todavía no.'}</b> ${mal.err?(ayuda(mal.err)||'')+(r.err?'':` Con otros datos da error en la línea ${mal.linea}: ${esc(mal.err.message)}`):mal.di?esc(mal.di):mal.pocos?`El programa tiene que pedir ${e.libre?'los datos uno a uno, hasta el 0,':d.length===1?'un dato':d.length+' datos'} con input().`:`<pre>${mal.d.length?`Si se escribe: ${mal.d.map(esc).join(' y después ')}`:e.arch?`Con este archivo:\n${Object.entries(e.arch[mal.i]).map(([n,t])=>esc(n+'\n'+t)).join('\n')}`:''}\n${e.ult?'En la última línea tiene':'Tiene'} que salir: ${mal.v.map(esc).join(' y ')}\nY sale: ${esc(mal.sale)||'nada'}</pre>`}${S.fallos>=2?`<p style="margin:8px 0 0"><b>Pista:</b> ${e.pista}</p>`:''}</div>${S.fallos>=4?'<div class="acc"><button class="btn s" id="sal">Ver la solución (0 puntos)</button></div>':''}`;
+      if($('#sal'))$('#sal').onclick=()=>{S.resE[S.reto]={p:0,n:S.fallos};S.hecho=true;c.value=S.txt[S.reto]=e.sol.join('\n');guarda();barra();R.innerHTML='';gane()};
+      R.lastElementChild.scrollIntoView({block:'nearest'})})}}
+
+// ---------------- ROSCO
+function rosco(){const R=S.rosco;let pausa=false;
+  if(R.fin||!R.est.some(e=>!e||e==='pend')){finRosco();return}
+  if(R.est[R.i]==='ok'||R.est[R.i]==='mal')avanza();
+  $('#app').innerHTML='<div class="dos"><div id="preg"></div><div><div class="rosco" id="ro"></div><p class="sub" style="text-align:center;margin-top:10px" id="cu"></p></div></div>';
+  function avanza(){for(let k=1;k<=12;k++){const j=(R.i+k)%12;if(R.est[j]!=='ok'&&R.est[j]!=='mal'){R.i=j;return true}}return false}
+  const dib=()=>{$('#ro').innerHTML=TORRE(giro(R.q))+R.est.map((e,i)=>{const a=(i+1)*Math.PI/6-Math.PI/2;return`<span class="${i===R.i&&!pausa&&!e?'act':e}" style="left:${50+42*Math.cos(a)}%;top:${50+42*Math.sin(a)}%;${i===R.i?'outline:3px solid #fff;outline-offset:2px':''}">${e==='ok'?UVA:i+1}</span>`}).join('')+`<div><strong id="tq">${mmss(R.q)}</strong><small>tiempo</small></div>`;
+    $('#cu').innerHTML=`<b>${uvas()} ${uvas()===1?'uva':'uvas'}</b> · cada uva son 100 puntos y 3 segundos de partida`;barra()};
+  const acaba=()=>{clearInterval(reloj);R.fin=true;R.extra=R.q>0?Math.ceil(R.q):0;guarda();finRosco()};
+  const sigue=()=>{if(avanza()){pausa=false;guarda();preg()}else acaba()};
+  const paga=n=>{R.q-=n;R.gasto+=n;pita(440)};
+  // menú de canje: el reloj está parado y la pregunta, tapada
+  const canje=(tit,ops)=>{pausa=true;dib();$('#preg').innerHTML=`<div class="panel" style="border:2px solid var(--nar)"><h2>${tit}</h2><p class="sub" style="font-size:18px;color:var(--tx)">Tienes <b>${mmss(R.q)}</b>. El reloj está parado mientras decides.</p><div style="display:grid;gap:10px">${ops.map((o,i)=>`<button class="btn ${o.c?'n':'s'}" data-o="${i}" style="text-align:left;font-size:18px" ${o.c&&R.q<=o.c?'disabled':''}>${o.t}${o.c?`<br><small>${R.q<=o.c?'No te queda tiempo suficiente':`Cuesta ${o.c} s: te quedarían ${mmss(R.q-o.c)}`}</small>`:''}</button>`).join('')}</div></div>`;
+    document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>ops[+b.dataset.o].f());const h=$('#preg h2');h.tabIndex=-1;h.style.outline='none';h.focus()};
+  function preg(texto=''){const q=PR[R.orden[R.i]],n=R.i;pausa=false;dib();
+    $('#preg').innerHTML=`<h2>Pregunta ${n+1}${R.otra[n]?' · Segunda oportunidad':''}</h2><p class="sub" style="font-size:20px;color:var(--tx)">${q.p}</p><div class="cod">${esc(q.c)}</div>${R.pis[n]?`<div class="msg av" style="margin:0 0 12px"><b>Pista:</b> ${q.h}</div>`:''}<form id="fr"><input class="campo" style="max-width:none;font:22px Consolas,monospace" id="re" autocomplete="off" placeholder="Escribe tu respuesta…" aria-label="Tu respuesta"><div class="acc"><button class="btn">Responder</button><button type="button" class="btn n" id="si">Siguiente »</button>${R.pis[n]?'':`<button type="button" class="btn s" id="pi">Pista (−${CPISTA} s)</button>`}</div></form><div id="fb" aria-live="polite"></div>`;
+    $('#re').value=texto;$('#re').focus();
+    if($('#pi'))$('#pi').onclick=()=>{const t=$('#re').value;canje('¿Cambias tiempo por una pista?',[{t:'Sí, quiero la pista',c:CPISTA,f:()=>{paga(CPISTA);R.pis[n]=true;guarda();preg(t)}},{t:'No, seguir sin pista',f:()=>preg(t)}])};
+    $('#si').onclick=()=>{const quedan=R.est.filter(e=>e!=='ok'&&e!=='mal').length;if(quedan<2){$('#fb').innerHTML='<div class="msg av">Es la única que te queda. ¡Inténtalo!</div>';$('#re').focus();return}R.est[n]='pend';pita(440);sigue()};
+    $('#fr').onsubmit=ev=>{ev.preventDefault();if(pausa)return;const v=$('#re').value;if(!v.trim()){$('#fb').innerHTML='<div class="msg av">Escribe una respuesta o pulsa «Siguiente».</div>';$('#re').focus();return}
+      const ok=acierta(q,v);R.est[n]=ok?'ok':'mal';pausa=true;guarda();ok?bien():pita(160,.4);
+      const corr=()=>{pausa=true;dib();if(ok)$('.camp').classList.add('toca');$('#preg').innerHTML=`<h2>Pregunta ${n+1}</h2><p class="sub" style="font-size:20px;color:var(--tx)">${q.p}</p><div class="cod">${esc(q.c)}</div><div class="msg ${ok?'ok':'no'}"><b>${ok?'¡Correcto! Una uva más y +100 puntos':'La respuesta era: '+esc(q.v||q.r[0])}</b><br>${q.e}<br><small>El tiempo está parado mientras lees esto.</small></div><div class="acc"><button type="button" class="btn" id="co">Continuar</button></div>`;$('#co').onclick=sigue;$('#co').focus()};
+      if(ok||R.otra[n]||R.q<=COTRA){corr();return}
+      const otra=(c,p)=>()=>{paga(c);R.otra[n]=true;if(p)R.pis[n]=true;R.est[n]='';guarda();preg()};
+      const ops=[{t:'Otra oportunidad',c:COTRA,f:otra(COTRA)}];if(!R.pis[n])ops.push({t:'Otra oportunidad con pista',c:COTRA+CPISTA,f:otra(COTRA+CPISTA,true)});
+      ops.push({t:'No, ver la respuesta y seguir',f:corr});canje(`«${esc(v.trim().slice(0,30))}» no es correcto`,ops)}}
+  preg();let a=performance.now();
+  reloj=setInterval(()=>{const b=performance.now(),d=(b-a)/1000;a=b;if(pausa)return;R.q=Math.max(0,R.q-d);const t=$('#tq');if(t){t.textContent=mmss(R.q);t.style.color=R.q<20?'#fca5a5':'';$('#aguja').setAttribute('transform',`rotate(${giro(R.q)} 50 51)`)}if(R.q<=0)acaba()},200)}
+function finRosco(){const n=uvas();barra();
+  $('#app').innerHTML=`<div class="centro"><h1>¡Rosco terminado!</h1><table style="margin-top:24px"><tr><td>Uvas</td><td>${n} de 12</td></tr><tr><td>Puntos por aciertos</td><td>${n*100}</td></tr><tr><td>Tiempo cambiado por pistas y oportunidades</td><td>${S.rosco.gasto} s</td></tr><tr><td>Puntos por segundos que han sobrado</td><td>${S.rosco.extra}</td></tr><tr class="tot"><td>Tiempo de partida</td><td>30 s + ${n} × 3 s = ${30+3*n} s</td></tr></table><div class="acc" style="justify-content:center;margin-top:20px"><button class="btn" id="b">Ir a la partida</button></div></div>`;
+  $('#b').onclick=()=>{S.fase='partida';guarda();pinta()};$('#b').focus()}
+
+// ---------------- PARTIDA
+function partida(){const D=S.datos,W=960,H=600,DUR=30+3*uvas();
+  const P3=D.prog?ejecuta(D.prog,()=>D.jugador,{arch:D.arch}):null,VAL={uva:D.uva??10,dorada:D.regalo??25,carbon:D.carbon??-5},caida=D.caida||260;let ces=null,rec=null;
+  if(D.tipo==='records'){Object.assign(P3.arch,D.arch);rec=nv(P3.llama('mejor',[]))}
+  const nuevoCesto=()=>{if(D.tipo==='cesto')ces=P3.crea('Cesto',[D.jugador,D.pixeles/4])};nuevoCesto();
+  $('#app').innerHTML=`<canvas id="c" width="${W}" height="${H}" aria-label="Juego: atrapa las uvas con las flechas"></canvas><div class="tac"><button class="btn s" id="iz" aria-label="Izquierda">◀</button><button class="btn" id="go">¡Jugar!</button><button class="btn s" id="de" aria-label="Derecha">▶</button></div><p class="sub" style="text-align:center;margin:10px auto">Flechas ← y → · Uva: +${VAL.uva} · Regalo: +${VAL.dorada} · Carbón: −${-VAL.carbon} · ${D.tipo==='cesto'?'Los puntos los suma tu clase Cesto':D.tipo==='records'?'Los récords se guardan con tus funciones':'Los puntos salen de tu diccionario'}</p>`;
+  const x=$('#c').getContext('2d'),T={};let cx=W/2,ob=[],fl=[],p=0,q=DUR,sale=0,paso=0,ant=0,cta=0,on=false;
+  const bola=(a,b,r,c,o)=>{x.beginPath();x.arc(a,b,r,0,7);x.fillStyle=c;x.fill();if(o){x.strokeStyle=o;x.lineWidth=2;x.stroke()}};
+  const uva=(a,b,oro)=>{x.strokeStyle='#4ade80';x.lineWidth=4;x.beginPath();x.moveTo(a,b-14);x.lineTo(a,b-28);x.stroke();[3,2,1].forEach((n,f)=>{for(let j=0;j<n;j++)bola(a+(j-(n-1)/2)*15,b+(f-1)*13,8,oro?'#facc15':'#c45cf5',oro?'#713f12':'#2a0f3d')})};
+  const regalo=(a,b)=>{x.fillStyle='#dc2626';x.strokeStyle='#fff';x.lineWidth=2;x.fillRect(a-18,b-12,36,30);x.strokeRect(a-18,b-12,36,30);x.fillStyle='#facc15';x.fillRect(a-4,b-12,8,30);x.strokeStyle='#facc15';x.lineWidth=4;x.beginPath();x.ellipse(a-8,b-18,8,5,.5,0,7);x.ellipse(a+8,b-18,8,5,-.5,0,7);x.stroke()};
+  const tx=(s,a,b,t,c,al='left')=>{x.font=`700 ${t}px "Segoe UI",sans-serif`;x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b)};
+  const FON=paisaje(W,H),CO=Array.from({length:QUIETO?0:55},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2}));
+  const gorro=()=>{x.save();x.translate(cx-46,H-64);x.rotate(-.3);x.fillStyle='#dc2626';x.beginPath();x.moveTo(-19,0);x.quadraticCurveTo(-12,-34,16,-32);x.quadraticCurveTo(8,-18,19,0);x.fill();x.fillStyle='#f8fafc';x.beginPath();x.roundRect(-22,-5,44,10,5);x.fill();x.beginPath();x.arc(18,-32,6,0,7);x.fill();x.restore()};
+  function dib(){x.drawImage(FON,0,0);x.fillStyle='#e2e8f0';x.globalAlpha=.55;for(const o of CO){x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill()}x.globalAlpha=1;for(const o of ob)o.u==='dorada'?regalo(o.x,o.y):o.u==='uva'?uva(o.x,o.y):(bola(o.x,o.y,20,'#111827','#f8fafc'));
+    x.fillStyle='#b45309';x.strokeStyle='#fdba74';x.lineWidth=2;x.beginPath();x.moveTo(cx-55,H-62);x.lineTo(cx+55,H-62);x.lineTo(cx+40,H-12);x.lineTo(cx-40,H-12);x.closePath();x.fill();x.stroke();gorro();
+    for(const f of fl){x.globalAlpha=Math.max(0,f.t);tx((f.v>0?'+':'')+f.v,f.x,H-80-60*(1-f.t),28,f.v>0?'#4ade80':'#f87171','center');x.globalAlpha=1}
+    tx(D.jugador,20,36,24,'#f1f5f9');if(rec!=null)tx('Récord: '+rec,20,66,20,'#4ade80');tx('Puntos: '+p,W/2,36,26,'#facc15','center');tx(Math.ceil(q)+' s',W-20,36,26,q<10?'#fca5a5':'#38bdf8','right');
+    if(cta>0)tx(Math.ceil(cta),W/2,H/2,110,'#facc15','center')}
+  function ciclo(a){if(!on)return;const d=Math.min(.05,(a-ant)/1000);ant=a;for(const o of CO){o.y+=(20+o.r*14)*d;if(o.y>H){o.y=-4;o.x=Math.random()*W}}
+    if(cta>0)cta-=d;else{q-=d;paso+=d;while(paso>=1/30){paso-=1/30;if(T.i)cx-=D.pixeles;if(T.d)cx+=D.pixeles;cx=Math.min(W-55,Math.max(55,cx))}
+      sale-=d;if(sale<=0&&q>1.5){sale=.5;const z=Math.random();ob.push({x:50+Math.random()*(W-100),y:-20,u:z<.28?'carbon':z>.88?'dorada':'uva'})}
+      for(const o of ob){const y=o.y;o.y+=caida*d;if(y<H-50&&o.y>=H-72&&Math.abs(o.x-cx)<60){o.z=1;const v=VAL[o.u];if(ces){P3.met(ces,'atrapar',[v]);p=nv(ces.V.puntos)}else p+=v;fl.push({x:o.x,v,t:1});pita(v>0?880:200,.12)}}
+      ob=ob.filter(o=>!o.z&&o.y<H+30);fl.forEach(f=>f.t-=d*1.4);fl=fl.filter(f=>f.t>0)}
+    if(q<=0){q=0;on=false;if(rec!=null){P3.llama('guardar',[D.jugador,p]);rec=nv(P3.llama('mejor',[]));D.arch={...P3.arch}}dib();S.partidas.push(p);guarda();barra();final();return}dib();bucle=requestAnimationFrame(ciclo)}
+  const tecla=(e,v)=>{const k={ArrowLeft:'i',a:'i',A:'i',ArrowRight:'d',d:'d',D:'d'}[e.key];if(k&&$('#c')){T[k]=v;e.preventDefault()}};
+  onkeydown=e=>tecla(e,true);onkeyup=e=>tecla(e,false);onblur=()=>{T.i=T.d=false};
+  for(const[b,k]of[['#iz','i'],['#de','d']]){$(b).onpointerdown=()=>T[k]=true;$(b).onpointerup=$(b).onpointerleave=()=>T[k]=false}
+  const arranca=()=>{if(on)return;cx=W/2;ob=[];fl=[];p=0;nuevoCesto();q=DUR;sale=0;cta=3;on=true;ant=performance.now();$('#go').disabled=true;$('#go').blur();$('#fp')?.remove();bucle=requestAnimationFrame(ciclo)};
+  function final(){const m=pPartida();$('#go').disabled=false;$('#go').textContent='Repetir';
+    $('#app').insertAdjacentHTML('beforeend',`<div class="msg ok" id="fp" style="text-align:center;font-size:20px"><b>${p} puntos</b>${S.partidas.length>1?` · Tu mejor partida: ${m}`:''}. Puedes repetir: solo cuenta la mejor. ${D.tipo==='records'?papeles(D.arch,'Ahora, en tu archivo ').replace('class="papel"','class="papel" tabindex="0"').replace('margin-top:10px','margin:10px auto;max-width:340px;max-height:150px;overflow:auto;text-align:left'):''}<button class="btn" id="ve">Ver mi resultado</button></div>`);
+    $('#ve').onclick=()=>{S.fase='fin';guarda();pinta()};$('#fp').scrollIntoView({block:'nearest'})}
+  $('#go').onclick=arranca;dib();$('#go').focus({preventScroll:true});
+  if(S.partidas.length){p=pPartida();final();p=0}}
+
+// ---------------- FINAL
+function fin(){bien();fiesta(false);const t=S.t,tt=[...t.ej,...t.ret].reduce((a,b)=>a+b,0)+t.resumen,todo=tt+t.rosco+t.partida;
+  const filas=[['Taller'+(S.resE.some(Boolean)?' y retos extra ('+gana(S.resE)+')':''),tt,pTaller()],['Rosco ('+uvas()+' uvas)',t.rosco,pRosco()],['Partida (la mejor de '+S.partidas.length+')',t.partida,pPartida()]];
+  $('#app').innerHTML=`<div class="centro"><h1>¡Bien hecho, ${esc(S.nombre)}!</h1><table style="margin-top:22px"><tr><th>Nivel ${N+1}</th><th>Tiempo</th><th>Puntos</th></tr>${filas.map(f=>`<tr><td>${f[0]}</td><td>${mmss(f[1])}</td><td>${f[2]}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${mmss(todo)}</td><td>${total()}</td></tr></table>
+  <details style="text-align:left"><summary>Tiempo de cada ejercicio (para el profesor)</summary><table>${t.ej.map((s,i)=>!S.res[i]?'':`<tr><td>${i+1}. ${EJ[i].t}</td><td>${mmss(s)}</td><td>${S.res[i].n} ${S.res[i].n===1?'intento':'intentos'}</td></tr>`).join('')}${S.resE.map((r,i)=>r?`<tr><td>Reto ${i+1}. ${RE[i].t}</td><td>${mmss(t.ret[i])}</td><td>${r.n} ${r.n===1?'intento':'intentos'}</td></tr>`:'').join('')}</table></details>
+  <p class="sub" style="font-size:20px;margin:16px auto 0">Total acumulado de los tres niveles: <b style="color:var(--oro)">${granTotal()} puntos</b></p><h3 style="margin:20px 0 8px">Elige nivel</h3><div class="fila3" id="elige">${NIV.map((v,i)=>{const s=i===N?S:G.niv[i],[m,t]=v.tema.split(': ');return`<div class="tar niv" style="border-color:${COLN[i]}"><b>Nivel ${i+1}</b><span><strong>${m}</strong><br>${t}</span><span class="sub" style="margin:0">${i===N?'Este nivel · ':''}${s?`${FASE[s.fase]} · ${s.tot} puntos`:'Sin empezar'}</span><button class="btn ${i===sigN()?'':'s'}" data-ir="${i}" ${i===N?'id="nx0"':''}>${i===N?'Ver otra vez el resultado':!s?'Empezar':s.fase==='fin'?'Ver resultado':'Continuar'}</button></div>`}).join('')}</div><div class="acc" style="justify-content:center;margin-top:18px"><button class="btn s" id="nx">Ver los tres niveles</button><button class="btn s" id="otra">Jugar otra partida</button><button class="btn s" id="nue">Borrar y repetir este nivel</button></div></div>`;
+  document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ir;guarda();if(i===N){scrollTo(0,0);return}abre(i)});
+  $('#otra').onclick=()=>{S.fase='partida';guarda();pinta()};
+  $('#nx').onclick=()=>{guarda();menu()};
+  $('#nue').onclick=()=>{if(confirm('Se borrarán los puntos de este nivel. ¿Repetirlo?')){G.niv[N]=null;S=null;abre(N)}}}
+inicio();
+</script>
+</body>
+</html>

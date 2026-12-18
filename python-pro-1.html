@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El reto de las 12 uvas</title>
+<style>
+:root{--bg:#0f172a;--panel:#111c34;--card:#1e293b;--edge:#475569;--tx:#f1f5f9;--mut:#a3b1c6;--oro:#facc15;--ver:#22c55e;--rojo:#ef4444;--azul:#38bdf8;--nar:#fb923c}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--tx);font:17px/1.45 "Segoe UI",system-ui,sans-serif;background-image:radial-gradient(#33415c 1.5px,transparent 2px),radial-gradient(#2a3752 2px,transparent 2.5px);background-size:130px 170px,210px 190px;background-position:20px 30px,90px 110px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.barra{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 20px;background:#0b1224;border-bottom:1px solid var(--edge)}
+.barra b{font-size:18px}
+.pasos{display:flex;gap:6px;margin-right:auto}
+.pasos span{padding:3px 12px;border-radius:20px;border:1px solid var(--edge);color:var(--mut);font-size:15px}
+.pasos .on{background:#1d4ed8;border-color:var(--azul);color:#fff;font-weight:600}
+.ficha{border:2px solid var(--oro);color:var(--oro);border-radius:10px;padding:3px 14px;font-weight:700;font-variant-numeric:tabular-nums}
+.ficha.t{border-color:var(--ver);color:#4ade80}
+main{max-width:1280px;margin:0 auto;padding:16px 20px 30px}
+h1,h2{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:46px;font-weight:800}h2{font-size:26px}
+.sub{color:var(--mut);margin:4px 0 12px}
+.centro{text-align:center;max-width:860px;margin:4vh auto 0}
+.btn{border:2px solid var(--ver);background:#155e2d;border-radius:12px;padding:10px 26px;font-weight:700;font-size:19px}
+.btn:hover{background:#1b7a3a}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.n{border-color:var(--nar);background:#9a480a}.btn.n:hover{background:#b8590f}
+.btn.s{border-color:var(--edge);background:var(--card);font-size:16px;padding:7px 16px;font-weight:600}.btn.s:hover{background:#2b3a52}
+.campo{background:var(--card);border:2px solid var(--azul);border-radius:10px;padding:10px 14px;width:100%;max-width:380px}
+.fila3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.tar{background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:14px}
+.tar b{display:block;font-size:22px}
+.dos{display:grid;grid-template-columns:1.12fr 1fr;gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.panel h3{margin:0 0 8px;font-size:15px;color:var(--mut);font-weight:600}
+.linea{display:flex;align-items:center;gap:8px;min-height:42px}
+.linea i{font:normal 14px Consolas,monospace;color:#8090a8;width:18px;text-align:right;flex:none}
+.linea.mal i{color:#fff;background:var(--rojo);border-radius:4px}
+.hueco{flex:1;min-height:38px;border:2px dashed #64748b;border-radius:8px;background:#0a1020;min-width:0}
+.hueco.lleno{border-color:transparent;background:none}
+.hueco.sobre,.pila.sobre{border-color:var(--oro);background:#26324a}
+.blq{display:inline-block;max-width:100%;text-align:left;font:600 17px/1.25 Consolas,"Courier New",monospace;color:#fff;border:2px solid;border-radius:7px;padding:6px 12px;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:none;user-select:none}
+.c-p{background:#15803d;border-color:#4ade80}.c-i{background:#7e3ab4;border-color:#c084fc}.c-v{background:#1d64c8;border-color:#7cb8ff}
+.c-c{background:#a34a07;border-color:#fdba74}.c-f{background:#0f6b64;border-color:#5eead4}
+.largo .linea{min-height:35px}.largo .hueco{min-height:33px}.largo .blq{font-size:16px;padding:4px 10px}
+.sg{display:flex;gap:4px;flex:none}.sg button{width:34px;height:30px;border:1px solid var(--edge);border-radius:6px;background:var(--card);font-size:14px;padding:0}.sg button:hover{background:#2b3a52}.sg button:disabled{opacity:.3;cursor:not-allowed}
+.niv{display:flex;flex-direction:column;gap:8px;text-align:left}.niv .btn{margin-top:auto}
+.fijo{opacity:.82;border-style:solid;filter:saturate(.45)}
+button.blq{cursor:grab}
+.vuela{position:fixed;z-index:50;pointer-events:none;box-shadow:0 8px 24px #000a;border-color:#fff}
+.pila{display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;min-height:90px;border:2px dashed transparent;border-radius:8px;padding:2px}
+.cons{background:#020617;border:1px solid var(--edge);border-radius:8px;padding:8px 12px;font:16px/1.5 Consolas,"Courier New",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#res .cons{max-height:300px;overflow:auto}.cons .u{color:#7dd3fc}.cons .e{color:#fca5a5}
+.cons form{display:inline}.cons input{background:#0f172a;border:1px solid var(--azul);border-radius:4px;padding:1px 8px;width:200px;max-width:100%;color:#7dd3fc}
+.msg{border:2px solid;border-radius:10px;padding:9px 14px;margin-top:10px}
+.msg.ok{background:#14532d;border-color:var(--ver)}.msg.no{background:#641c1c;border-color:var(--rojo)}.msg.av{background:#3b2f0a;border-color:var(--oro)}
+.msg pre{font:15px/1.4 Consolas,monospace;margin:4px 0 0;white-space:pre-wrap}
+.acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.rosco{position:relative;width:min(430px,100%);aspect-ratio:1;margin:0 auto}
+.rosco span{position:absolute;width:15.5%;height:15.5%;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;border:2px solid var(--edge);background:var(--card);font-weight:700;font-size:21px}
+.rosco .act{background:#1d4ed8;border-color:#fff}.rosco .pend{background:#9a480a;border-color:var(--nar)}.rosco .ok{background:#155e2d;border-color:var(--ver)}.rosco .mal{background:#7f1d1d;border-color:var(--rojo)}
+.rosco svg{width:72%}
+.rosco div{position:absolute;inset:32%;display:grid;place-content:center;text-align:center}
+.rosco strong{font-size:50px;line-height:1;font-variant-numeric:tabular-nums}
+.cod{background:#020617;border:1px solid var(--edge);border-radius:10px;padding:14px 18px;font:24px/1.5 Consolas,monospace;margin:10px 0 14px;white-space:pre-wrap;min-height:64px}
+canvas{display:block;width:100%;max-width:calc((100vh - 190px)*1.6);min-width:300px;margin:0 auto;border:1px solid var(--edge);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-variant-numeric:tabular-nums}
+td,th{padding:7px 12px;border-bottom:1px solid #334155;text-align:left}td:nth-child(n+2),th:nth-child(n+2){text-align:right}
+.tot td{font-size:24px;font-weight:800;color:var(--oro);border:0}
+.tac{display:flex;justify-content:center;gap:14px;margin-top:10px}
+.tac button{width:120px;height:52px;font-size:24px}
+@media (max-width:820px){.dos,.fila3{grid-template-columns:1fr}h1{font-size:34px}}
+/* Navidad */
+#nieve,#fiesta{position:fixed;inset:0;width:100%;height:100%;max-width:none;min-width:0;margin:0;border:0;border-radius:0;background:none;pointer-events:none}
+#nieve{z-index:-1}#fiesta{z-index:40}
+#luces{position:relative;height:0;z-index:2;pointer-events:none}
+#luces svg{position:absolute;top:-2px;left:0;width:100%;height:24px;display:block}
+#luces ellipse{animation:luz 2.4s ease-in-out infinite}#luces ellipse:nth-of-type(3n+1){animation-delay:-.8s}#luces ellipse:nth-of-type(3n+2){animation-delay:-1.6s}
+@keyframes luz{0%,100%{opacity:1}50%{opacity:.4}}
+main{padding-top:28px}
+.rosco svg.torre{position:absolute;inset:0;width:100%;height:100%}
+.torre .camp{transform-origin:50px 22.5px}.torre .camp.toca{animation:toca 1.1s ease-in-out}
+@keyframes toca{0%,100%{transform:rotate(0)}15%,55%{transform:rotate(24deg)}35%,75%{transform:rotate(-24deg)}}
+@media (prefers-reduced-motion:reduce){#luces ellipse,.torre .camp.toca{animation:none}}
+/* pruebas especiales */
+.caja4{display:grid;grid-template-columns:1fr 1fr;gap:12px}.caja4 pre{margin:6px 0 10px;font:600 16px/1.45 Consolas,monospace;white-space:pre-wrap;min-height:93px}
+.caja4 input{width:64px;height:46px;text-align:center;font:700 26px Consolas,monospace;background:#0a1020;border:2px solid var(--azul);border-radius:8px}
+.caja4 input:disabled{opacity:.8}.fuerte{display:block;width:min(350px,100%);margin:0 auto}.fuerte .puerta{transition:transform .9s;transform-origin:40px 0}.fuerte.abre .puerta{transform:scaleX(.16)}
+.fuerte .rueda{transition:transform .5s;transform-origin:150px 176px}
+.mapa{display:block;width:100%;max-height:min(400px,56vh)}.mapa .tri{transition:transform .22s linear}.ord{display:flex;flex-wrap:wrap;gap:8px}.ord .blq{cursor:pointer}.ord .blq:disabled{opacity:.35;cursor:not-allowed}
+.orden{display:flex;align-items:center;gap:6px;min-height:36px;border-radius:6px;padding:1px 4px}.orden.va{background:#3b4a1d}.orden .blq{font-size:16px;padding:3px 10px}.orden select{font:600 16px Consolas,monospace;background:#0a1020;color:#fff;border:1px solid #fdba74;border-radius:4px}
+.traza{font:18px/1.75 Consolas,monospace}.traza div{padding:0 8px;border-radius:5px;white-space:pre-wrap;min-height:1.75em}.traza i{font-style:normal;color:#8090a8;display:inline-block;width:26px;font-size:14px}.traza .va{background:#4d3f09;outline:1px solid var(--oro)}
+.vars{display:flex;flex-wrap:wrap;gap:10px}.vars>div{background:#0a1020;border:2px solid var(--edge);border-radius:10px;padding:6px 14px;min-width:84px;text-align:center}.vars b{display:block;font:700 26px/1.3 Consolas,monospace}.vars .no{opacity:.45;border-style:dashed}.vars .cam{border-color:var(--ver)}
+@media (max-width:520px){.caja4{grid-template-columns:1fr}.caja4 pre{min-height:0}}
+</style>
+</head>
+<body>
+<canvas id="nieve" aria-hidden="true"></canvas><div class="barra" id="barra"></div><div id="luces" aria-hidden="true"></div>
+<main id="app"></main>
+<script>
+/*MOTOR*/
+// Intérprete mínimo de Python: lo justo para los Módulos 1, 2 y 3 (sin eval).
+class PyErr extends Error{constructor(t,m){super(m);this.t=t}}
+class Falta{constructor(p){this.p=p}}
+class Dec{constructor(v){this.v=v}}               // número decimal (float)
+class Fun{constructor(n){this.n=n}}               // función (propia o incluida)
+class Mod{constructor(n,V){this.n=n;this.V=V}}    // módulo
+class Rango{constructor(a,b,s){this.a=a;this.b=b;this.s=s}}
+const esN=v=>typeof v==='number'||typeof v==='boolean'||v instanceof Dec, nv=v=>v instanceof Dec?v.v:typeof v==='boolean'?+v:v;
+const juego=m=>new PyErr('Juego',m), sintaxis=(m='invalid syntax')=>new PyErr('SyntaxError',m);
+const tipo=v=>v==null?'NoneType':typeof v==='number'?'int':typeof v==='boolean'?'bool':v instanceof Dec?'float':v instanceof Fun?(v.py?'function':'builtin_function_or_method'):v instanceof Mod?'module':v instanceof Rango?'range':'str';
+const pstr=v=>v==null?'None':v===true?'True':v===false?'False':v instanceof Dec?(Number.isInteger(v.v)?v.v+'.0':String(v.v)):v instanceof Fun?`<function ${v.n} at 0x000001F2>`:v instanceof Mod?`<module '${v.n}'>`:v instanceof Rango?`range(${v.a}, ${v.b})`:String(v);
+const cierto=v=>esN(v)?nv(v)!==0:v!=null&&v!=='';
+const igual=(a,b)=>esN(a)&&esN(b)?nv(a)===nv(b):a===b||(a==null&&b==null);
+const CLAVES=/^(if|elif|else|for|while|def|return|import|from|break|continue|and|or|not|in|is|try|except|class|lambda|global|with|pass|as)$/;
+function tokens(s){
+  const r=/\s*(?:('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(\d+\.\d+|\d+)|([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)|(\*\*|\/\/=|\/\/|\+=|-=|\*=|\/=|%=|==|!=|<=|>=|[-+*\/%()\[\],:.=<>])|(#.*))/y,o=[];
+  while(r.lastIndex<s.length){const i=r.lastIndex,m=r.exec(s);if(!m){const z=s.slice(i).trim();if(!z)break;if(/^[{}]/.test(z))throw juego('Para este reto no hacen falta las llaves { }.');if(/^['"]/.test(z))throw sintaxis('unterminated string literal');throw sintaxis()}
+    if(m[5])break;
+    o.push(m[1]!=null?{k:'s',v:m[1].slice(1,-1).replace(/\\(.)/g,(_,c)=>c==='n'?'\n':c==='t'?'\t':c)}:m[2]?{k:'n',v:m[2].includes('.')?new Dec(+m[2]):+m[2]}:m[3]?{k:CLAVES.test(m[3])?'c':'id',v:m[3]}:{k:'o',v:m[4]})}
+  return o}
+function opera(o,a,b){
+  if(esN(a)&&esN(b)){const x=nv(a),y=nv(b),d=a instanceof Dec||b instanceof Dec;
+    if((o==='/'||o==='//'||o==='%')&&y===0)throw new PyErr('ZeroDivisionError','division by zero');
+    if(o==='/')return new Dec(x/y);
+    const r=o==='+'?x+y:o==='-'?x-y:o==='*'?x*y:o==='//'?Math.floor(x/y):o==='%'?((x%y)+y)%y:x**y;return d||(o==='**'&&y<0)?new Dec(r):r}
+  if(o==='+'&&typeof a==='string'&&typeof b==='string')return a+b;
+  if(o==='+'&&typeof a==='string')throw new PyErr('TypeError',`can only concatenate str (not "${tipo(b)}") to str`);
+  if(o==='*'&&typeof a==='string'&&typeof b==='number')return a.repeat(Math.max(0,b));
+  if(o==='*'&&typeof b==='string'&&typeof a==='number')return b.repeat(Math.max(0,a));
+  if(o==='%'&&typeof a==='string')throw new PyErr('TypeError','not all arguments converted during string formatting');
+  throw new PyErr('TypeError',`unsupported operand type(s) for ${o}: '${tipo(a)}' and '${tipo(b)}'`)}
+function compara(o,a,b){
+  if(o==='==')return igual(a,b);if(o==='!=')return !igual(a,b);
+  if(o==='in'||o==='not in'){if(typeof b!=='string')throw new PyErr('TypeError',`argument of type '${tipo(b)}' is not iterable`);if(typeof a!=='string')throw new PyErr('TypeError',`'in <string>' requires string as left operand, not ${tipo(a)}`);return b.includes(a)===(o==='in')}
+  let x,y;if(esN(a)&&esN(b)){x=nv(a);y=nv(b)}else if(typeof a==='string'&&typeof b==='string'){x=a;y=b}else throw new PyErr('TypeError',`'${o}' not supported between instances of '${tipo(a)}' and '${tipo(b)}'`);
+  return o==='<'?x<y:o==='>'?x>y:o==='<='?x<=y:x>=y}
+function redondea(x,n){const f=10**n,y=x*f;if(Math.abs(y%1)===.5&&Number.isInteger(x*1024)){const b=Math.floor(y);return(b%2?b+1:b)/f}return n>0?Number(x.toFixed(n)):Math.round(y)/f}
+// ---- de texto a programa: cada instrucción es {l:línea, f:entorno=>señal}
+const ROMPE={},OTRA={};
+function analiza(lineas,ctx){
+  const R=[];lineas.forEach((s,i)=>{ctx.n=i+1;const T=tokens(s);if(!T.length)return;let w=0;for(const c of /^\s*/.exec(s)[0])w+=c==='\t'?4:1;
+    let p=0;for(const t of T)if(t.k==='o'){if(t.v==='('||t.v==='[')p++;if(t.v===')'||t.v===']')p--;if(p<0)throw sintaxis(`unmatched '${t.v}'`)}
+    if(p>0)throw sintaxis("'(' was never closed");R.push({T,w,l:i+1})});
+  let r=0,ciclo=0,fun=null;
+  let tarde=null;const luego=(m,l)=>{tarde??={m,l}};   // Python da estos errores después de revisar todo lo demás
+  const usa=n=>{if(fun)fun.add(n)};
+  const dos=P=>{if(P.ve('='))throw sintaxis("invalid syntax. Maybe you meant '==' or ':=' instead of '='?");if(!P.ve(':'))throw sintaxis("expected ':'");P.i++};
+  function bloque(w){const o=[];while(r<R.length&&R[r].w===w)o.push(sent(w));if(r<R.length&&R[r].w>w){ctx.n=R[r].l;throw new PyErr('IndentationError','unexpected indent')}return o}
+  function cuerpo(w,P,que,l){
+    if(P.i<P.T.length)return[simple(P,l)];
+    if(r>=R.length||R[r].w<=w){ctx.n=r<R.length?R[r].l:l;throw new PyErr('IndentationError',`expected an indented block after ${que} on line ${l}`)}
+    const o=bloque(R[r].w);
+    if(r<R.length&&R[r].w>w){ctx.n=R[r].l;throw new PyErr('IndentationError','unindent does not match any outer indentation level')}return o}
+  function sent(w){const{T,l}=R[r++];ctx.n=l;const P=expr(T),t=T[0];
+    if(t.k==='c'){
+      if(t.v==='if'){P.i++;const C=[];let c=P.todo();dos(P);C.push([c,cuerpo(w,P,"'if' statement",l),l]);let sino=null;
+        while(r<R.length&&R[r].w===w&&R[r].T[0].k==='c'&&/^(elif|else)$/.test(R[r].T[0].v)){const q=R[r++];ctx.n=q.l;const Q=expr(q.T);Q.i++;
+          if(q.T[0].v==='elif'){c=Q.todo();dos(Q);C.push([c,cuerpo(w,Q,"'elif' statement",q.l),q.l])}else{dos(Q);sino=cuerpo(w,Q,"'else' statement",q.l);break}}
+        return{l,f:e=>{for(const[c,b,k]of C){ctx.n=k;if(cierto(c(e)))return corre(b,e)}if(sino)return corre(sino,e)}}}
+      if(t.v==='while'){P.i++;const c=P.todo();dos(P);ciclo++;const b=cuerpo(w,P,"'while' statement",l);ciclo--;
+        return{l,f:e=>{for(;;){ctx.paso(l);if(!cierto(c(e)))return;const s=corre(b,e);if(s===ROMPE)return;if(s&&s!==OTRA)return s}}}}
+      if(t.v==='for'){P.i++;const v=T[P.i++];if(!v||v.k!=='id')throw sintaxis();if(P.ve(','))throw juego('Usa una sola variable en el for.');usa(v.v);if(!P.cl('in'))throw sintaxis();P.i++;const c=P.todo();dos(P);ciclo++;const b=cuerpo(w,P,"'for' statement",l);ciclo--;
+        return{l,f:e=>{const s=c(e);let it;if(typeof s==='string')it=[...s];else if(s instanceof Rango)it=function*(){for(let i=s.a;s.s>0?i<s.b:i>s.b;i+=s.s)yield i}();else throw new PyErr('TypeError',`'${tipo(s)}' object is not iterable`);
+          for(const x of it){ctx.paso(l);e.pon(v.v,x);const q=corre(b,e);if(q===ROMPE)return;if(q&&q!==OTRA)return q}}}}
+      if(t.v==='def'){P.i++;const nm=T[P.i++];if(!nm||nm.k!=='id')throw sintaxis();usa(nm.v);if(!P.ve('('))throw sintaxis("expected '('");P.i++;const ps=[];
+        while(!P.ve(')')){const q=T[P.i++];if(!q||q.k!=='id')throw sintaxis();ps.push(q.v);if(P.ve('='))throw juego('Aquí no hacen falta valores por defecto en los parámetros.');if(P.ve(','))P.i++;else if(!P.ve(')'))throw sintaxis()}P.i++;dos(P);
+        const af=fun,ac=ciclo;fun=new Set(ps);ciclo=0;const loc=fun,b=cuerpo(w,P,'function definition',l);fun=af;ciclo=ac;
+        return{l,f:e=>{const F=new Fun(nm.v);F.py=true;F.f=a=>{
+          if(a.length<ps.length){const q=ps.slice(a.length).map(x=>`'${x}'`);throw new PyErr('TypeError',`${nm.v}() missing ${q.length} required positional argument${q.length>1?'s':''}: ${q.length>2?q.slice(0,-1).join(', ')+', and '+q.at(-1):q.join(' and ')}`)}
+          if(a.length>ps.length)throw new PyErr('TypeError',`${nm.v}() takes ${ps.length} positional argument${ps.length===1?'':'s'} but ${a.length} ${a.length===1?'was':'were'} given`);
+          if(++ctx.prof>150)throw juego('La función se llama a sí misma sin parar.');
+          const L=Object.create(null);ps.forEach((p,i)=>L[p]=a[i]);const s=corre(b,entorno(e.G,L,loc));ctx.prof--;return s&&s.ret!==undefined?s.ret:null};e.pon(nm.v,F)}}}
+      if(t.v==='else'&&r>1){let q=r-2;while(q>0&&R[q].w>w)q--;if(R[q].w===w&&/^(for|while)$/.test(R[q].T[0].v))throw juego('Este else no tiene un if justo antes, en su misma sangría.')}
+      if(/^(elif|else|in|is|and|or|as|except)$/.test(t.v))throw sintaxis()}
+    return simple(P,l)}
+  function simple(P,l){const T=P.T,t=T[P.i],fin=()=>{if(P.i<T.length)throw sintaxis()};
+    if(t.k==='c'){
+      if(t.v==='break'||t.v==='continue'){P.i++;fin();if(!ciclo)luego(t.v==='break'?"'break' outside loop":"'continue' not properly in loop",l);const s=t.v==='break'?ROMPE:OTRA;return{l,f:()=>s}}
+      if(t.v==='pass'){P.i++;fin();return{l,f(){}}}
+      if(t.v==='return'){P.i++;if(!fun)luego("'return' outside function",l);const v=P.i<T.length?P.todo():()=>null;if(P.ve(','))throw juego('Devuelve un solo valor con return.');fin();return{l,f:e=>({ret:v(e)??null})}}
+      if(t.v==='import'){P.i++;const m=T[P.i++];if(!m||m.k!=='id')throw sintaxis();if(P.i<T.length)throw juego('Importa un solo módulo en cada línea, con import y su nombre.');usa(m.v);return{l,f:e=>e.pon(m.v,ctx.modulo(m.v))}}
+      if(t.v==='from'){P.i++;const m=T[P.i++];if(!m||m.k!=='id'||!P.cl('import'))throw sintaxis();P.i++;const q=[];
+        if(P.ve('*')){P.i++;fin();return{l,f:e=>{const M=ctx.modulo(m.v);for(const k in M.V)e.pon(k,M.V[k])}}}
+        for(;;){const x=T[P.i++];if(!x||x.k!=='id')throw sintaxis();q.push(x.v);usa(x.v);if(P.ve(','))P.i++;else break}fin();
+        return{l,f:e=>{const M=ctx.modulo(m.v);for(const k of q){if(!(k in M.V))throw new PyErr('ImportError',`cannot import name '${k}' from '${m.v}'`);e.pon(k,M.V[k])}}}}
+      if(t.v!=='not')throw juego(`Para este reto no hace falta «${t.v}».`)}
+    const s=T[P.i+1];
+    if(t.k==='id'&&s&&s.k==='o'&&/^(\/\/|[-+*\/%])?=$/.test(s.v)){P.i+=2;const v=P.todo();if(P.ve('='))throw juego('Haz una sola asignación en cada línea.');if(P.ve(','))throw juego('Guarda un solo valor en cada variable.');fin();usa(t.v);
+      const o=s.v.slice(0,-1);return{l,f:o?e=>{const a=e.lee(t.v);e.pon(t.v,opera(o,a,v(e)))}:e=>e.pon(t.v,v(e))}}
+    const f=P.todo();if(P.ve(','))throw juego('Esta línea no la entiendo. Usa una instrucción sencilla por línea.');if(P.ve('='))throw sintaxis('cannot assign to expression here');fin();return{l,f:e=>{f(e)}}}
+  function expr(T){const P={T,i:0};
+    const ve=P.ve=v=>!!T[P.i]&&T[P.i].k==='o'&&T[P.i].v===v;P.cl=v=>!!T[P.i]&&T[P.i].k==='c'&&T[P.i].v===v;
+    const pide=v=>{if(!ve(v))throw sintaxis();P.i++};
+    const args=()=>{const r=[];while(!ve(')')){if(T[P.i]&&T[P.i].k==='id'&&T[P.i+1]&&T[P.i+1].k==='o'&&T[P.i+1].v==='=')throw juego('Aquí no hace falta usar = dentro de los paréntesis.');r.push(P.todo());if(ve(','))P.i++;else if(!ve(')'))throw sintaxis('invalid syntax. Perhaps you forgot a comma?')}pide(')');return r};
+    P.todo=()=>{let a=y();while(P.cl('or')){P.i++;const x=a,b=y();a=e=>{const v=x(e);return cierto(v)?v:b(e)}}return a};
+    const y=()=>{let a=no();while(P.cl('and')){P.i++;const x=a,b=no();a=e=>{const v=x(e);return cierto(v)?b(e):v}}return a};
+    const no=()=>{if(P.cl('not')){P.i++;const a=no();return e=>!cierto(a(e))}return comp()};
+    const comp=()=>{const a=suma(),o=[];for(;;){const t=T[P.i];if(!t)break;if(t.k==='o'&&/^([<>]=?|==|!=)$/.test(t.v)){P.i++;o.push([t.v,suma()])}else if(P.cl('in')){P.i++;o.push(['in',suma()])}else if(P.cl('not')&&T[P.i+1]&&T[P.i+1].k==='c'&&T[P.i+1].v==='in'){P.i+=2;o.push(['not in',suma()])}else break}
+      if(!o.length)return a;return e=>{let x=a(e);for(const[k,b]of o){const v=b(e);if(!compara(k,x,v))return false;x=v}return true}};
+    const bin=(ops,sig)=>()=>{let a=sig();while(T[P.i]&&T[P.i].k==='o'&&ops.includes(T[P.i].v)){const o=T[P.i++].v,x=a,b=sig();a=e=>{const p=x(e);return opera(o,p,b(e))}}return a};
+    const una=()=>{if(ve('-')||ve('+')){const g=T[P.i++].v,a=una();return e=>{const v=a(e);if(!esN(v))throw new PyErr('TypeError',`bad operand type for unary ${g}: '${tipo(v)}'`);return g==='+'?(typeof v==='boolean'?+v:v):v instanceof Dec?new Dec(-v.v):0-nv(v)}}return pot()};
+    const mult=bin(['*','/','//','%'],una),suma=bin(['+','-'],mult);
+    const pot=()=>{const a=atomo();if(ve('**')){P.i++;const b=una();return e=>{const x=a(e);return opera('**',x,b(e))}}return a};
+    function atomo(){const t=T[P.i++];if(!t)throw sintaxis();let v;
+      if(t.k==='s'||t.k==='n'){v=()=>t.v;if(T[P.i]&&T[P.i].k==='s')throw sintaxis('invalid syntax. Perhaps you forgot a comma?')}
+      else if(t.k==='id'){if(T[P.i]&&T[P.i].k==='s')throw t.v==='f'?juego('Aquí no usamos textos con f delante. Separa los datos con comas en print.'):sintaxis();
+        v=t.v==='True'?()=>true:t.v==='False'?()=>false:t.v==='None'?()=>null:e=>e.lee(t.v)}
+      else if(t.k==='o'&&t.v==='('){if(ve(')'))throw juego('Paréntesis vacíos: falta algo dentro.');v=P.todo();if(ve(','))throw juego('Dentro de estos paréntesis solo puede ir un valor.');pide(')')}
+      else if(t.k==='o'&&t.v==='[')throw juego('Para este reto no hacen falta listas.');
+      else throw sintaxis();
+      for(;;){const a=v;
+        if(ve('(')){P.i++;const g=args();v=e=>{const F=a(e);const x=g.map(q=>q(e));if(!(F instanceof Fun))throw new PyErr('TypeError',`'${tipo(F)}' object is not callable`);const n=ctx.n,s=F.f(x);ctx.n=n;return s}}
+        else if(ve('.')){P.i++;const m=T[P.i++];if(!m||m.k!=='id')throw sintaxis();v=e=>{const o=a(e);if(o instanceof Mod){if(!(m.v in o.V))throw new PyErr('AttributeError',`module '${o.n}' has no attribute '${m.v}'`);return o.V[m.v]}
+          if(typeof o!=='string'||!Object.hasOwn(METODOS,m.v))throw new PyErr('AttributeError',`'${tipo(o)}' object has no attribute '${m.v}'`);const F=new Fun(m.v);F.f=x=>METODOS[m.v](o,x);return F}}
+        else if(ve('[')){P.i++;let i=null,j=null,c=false;if(!ve(':'))i=P.todo();if(ve(':')){c=true;P.i++;if(!ve(']')&&!ve(':'))j=P.todo();if(ve(':'))throw juego('Usa el slice con dos números, como en texto[0:3].')}pide(']');
+          v=e=>{const s=a(e);if(typeof s!=='string')throw new PyErr('TypeError',`'${tipo(s)}' object is not subscriptable`);const L=[...s];let p=i?i(e):null,q=j?j(e):null;
+            if(c){for(const z of[p,q])if(z!=null&&typeof z!=='number')throw new PyErr('TypeError','slice indices must be integers or None or have an __index__ method');return L.slice(p??0,q??L.length).join('')}
+            if(typeof p!=='number')throw new PyErr('TypeError',`string indices must be integers, not '${tipo(p)}'`);if(p<0)p+=L.length;if(p<0||p>=L.length)throw new PyErr('IndexError','string index out of range');return L[p]}}
+        else return v}}
+    return P}
+  function corre(b,e){for(const s of b){ctx.paso(s.l);const q=s.f(e);if(q)return q}}
+  if(R.length&&R[0].w>0){ctx.n=R[0].l;throw new PyErr('IndentationError','unexpected indent')}
+  const P=bloque(0);if(tarde){ctx.n=tarde.l;throw sintaxis(tarde.m)}
+  return e=>corre(P,e)}
+const METODOS={replace:(s,a)=>s.split(a[0]).join(a[1]),count:(s,a)=>s.split(a[0]).length-1,lower:s=>s.toLowerCase(),upper:s=>s.toUpperCase(),strip:s=>s.trim(),
+  find:(s,a)=>{if(typeof a[0]!=='string')throw new PyErr('TypeError','find() argument 1 must be str, not '+tipo(a[0]));return s.indexOf(a[0])}};
+let BASE={};
+function entorno(G,L,loc){return{G,lee(n){if(loc&&loc.has(n)){if(n in L)return L[n];throw new PyErr('UnboundLocalError',`cannot access local variable '${n}' where it is not associated with a value`)}
+    if(n in G)return G[n];if(Object.hasOwn(BASE,n))return BASE[n];if(/^(sum|type|bool|list|sorted|format|dict|set|open|enumerate)$/.test(n))throw juego(`Para este reto no hace falta ${n}().`);throw new PyErr('NameError',`name '${n}' is not defined`)},
+  pon(n,v){(L||G)[n]=v}}}
+// entrada(pregunta) devuelve texto, o {v,t} (t: segundos desde el inicio), o lanza Falta. op: {azar:[0..1], mod:{nombre:líneas}, t0}
+function ejecuta(lineas,entrada,op={}){
+  const V=Object.create(null),sal=[],usados=[];let k=0,pasos=0,reloj=op.t0??Date.now()/1000,dur=0;const t0=reloj;
+  const sinFin=()=>Object.assign(juego('El programa no termina nunca: hay un ciclo infinito.'),{inf:true});
+  const ctx={n:0,prof:0,paso(l){ctx.n=l;if(++pasos>20000)throw sinFin()}};
+  const fn=(n,f)=>Object.assign(new Fun(n),{f}),ent=x=>{if(typeof x==='boolean')return+x;if(typeof x!=='number')throw new PyErr('TypeError',`'${tipo(x)}' object cannot be interpreted as an integer`);return x};
+  const uno=(n,f)=>fn(n,a=>{if(a.length!==1)throw new PyErr('TypeError',`${n}() necesita un dato entre los paréntesis`);return f(a[0])});
+  const ext=(n,s)=>fn(n,a=>{if(a.length<2)throw juego(`${n}() necesita al menos dos números.`);return a.reduce((x,y)=>compara(s,y,x)?y:x)});
+  const B={print:fn('print',a=>{sal.push({k:'p',v:a.map(pstr).join(' '),t:dur});if(sal.length>300)throw sinFin();return null}),
+    input:fn('input',a=>{const p=a.length?pstr(a[0]):'';let v=entrada(p);if(v&&typeof v==='object'){if(t0+v.t>reloj)reloj=t0+v.t;v=v.v}sal.push({k:'i',p,v,t:dur});return v}),
+    float:uno('float',x=>{if(esN(x))return new Dec(nv(x));if(typeof x!=='string')throw new PyErr('TypeError',`float() argument must be a string or a real number, not '${tipo(x)}'`);if(!/^\s*[+-]?(\d+\.?\d*|\.\d+)\s*$/.test(x))throw new PyErr('ValueError',`could not convert string to float: '${x}'`);return new Dec(parseFloat(x))}),
+    len:uno('len',x=>{if(typeof x!=='string')throw new PyErr('TypeError',`object of type '${tipo(x)}' has no len()`);return [...x].length}),
+    str:uno('str',pstr),
+    int:uno('int',x=>{if(esN(x))return Math.trunc(nv(x));if(typeof x!=='string')throw new PyErr('TypeError',`int() argument must be a string, a bytes-like object or a real number, not '${tipo(x)}'`);if(!/^\s*[+-]?\d+\s*$/.test(x))throw new PyErr('ValueError',`invalid literal for int() with base 10: '${x}'`);return parseInt(x,10)}),
+    abs:uno('abs',x=>x instanceof Dec?new Dec(Math.abs(x.v)):Math.abs(nv(x))),max:ext('max','>'),min:ext('min','<'),
+    round:fn('round',a=>{if(!a.length||!esN(a[0]))throw new PyErr('TypeError',`type ${tipo(a[0])} doesn't define __round__ method`);if(a.length<2)return redondea(nv(a[0]),0);const r=redondea(nv(a[0]),ent(a[1]));return a[0] instanceof Dec?new Dec(r):r}),
+    range:fn('range',a=>{if(!a.length)throw new PyErr('TypeError','range expected at least 1 argument, got 0');const x=a.map(ent);if(x[2]===0)throw new PyErr('ValueError','range() arg 3 must not be zero');return a.length<2?new Rango(0,x[0],1):new Rango(x[0],x[1],x[2]??1)})};
+  for(const q in op.ext||{})B[q]=fn(q,()=>op.ext[q](ctx.n));
+  const INC={random:{randint:fn('randint',a=>{if(a.length!==2)throw new PyErr('TypeError','randint() necesita dos números entre los paréntesis');const x=ent(a[0]),y=ent(a[1]);if(y<x)throw new PyErr('ValueError',`empty range for randrange() (${x}, ${y+1}, ${y+1-x})`);const z=op.azar?op.azar[k++%op.azar.length]:Math.random();return x+Math.floor(z*(y-x+1))})},
+    time:{time:fn('time',()=>new Dec(reloj)),sleep:uno('sleep',x=>{if(!esN(x))throw new PyErr('TypeError',`'${tipo(x)}' object cannot be interpreted as an integer`);if(nv(x)<0)throw new PyErr('ValueError','sleep length must be non-negative');reloj+=nv(x);dur+=nv(x);return null})}};
+  const hechos={};ctx.modulo=n=>{usados.push(n);if(hechos[n])return hechos[n];if(Object.hasOwn(INC,n))return hechos[n]=new Mod(n,INC[n]);
+    if(op.mod&&Object.hasOwn(op.mod,n)){const G=Object.create(null),a=ctx.n;analiza(op.mod[n],ctx)(entorno(G,null,null));ctx.n=a;return hechos[n]=new Mod(n,G)}throw new PyErr('ModuleNotFoundError',`No module named '${n}'`)};
+  const fin=err=>({V,sal,err,linea:ctx.n,dur,usados,llama(n,a){BASE=B;pasos=0;ctx.prof=0;return V[n].f(a)}});
+  BASE=B;
+  try{analiza(lineas,ctx)(entorno(V,null,null));return fin(null)}
+  catch(e){if(e instanceof Falta){const r=fin(null);r.falta=e.p;return r}return fin(e instanceof PyErr?e:juego('Esta línea no la entiendo. Escríbela de una forma más sencilla.'))}}
+const conMapa=m=>{const i={};return p=>{if(!(p in m))return'';if(!Array.isArray(m[p]))return m[p];i[p]=(i[p]??-1)+1;if(i[p]>=m[p].length)throw juego('El programa sigue pidiendo datos cuando ya tendría que haber terminado.');return m[p][i[p]]}};
+const salida=r=>r.sal.filter(x=>x.k==='p').map(x=>x.v).join('\n');
+const charla=r=>r.sal.map(x=>x.k==='p'?x.v:x.p+x.v).join('\n');
+
+// ---------------- CORRECCIÓN
+const sin=l=>l.trimStart(),sangria=l=>(l.length-sin(l).length)/4,pone=(l,n)=>'    '.repeat(n)+sin(l);
+const opc=(e,i)=>({azar:e.az&&e.az[i],mod:e.mod,t0:1000});
+const enOrden=d=>{let k=0;return()=>{if(k>=d.length)throw juego('El programa pide más datos de los que dice el enunciado.');return d[k++]}};
+const trozos=s=>s.split(/[^\wÀ-ÿ.-]+/).map(t=>t.replace(/^[.]+|[.]+$/g,''));
+function sale(txt,val){const T=trozos(txt);let i=0;for(const v of val){i=T.indexOf(v,i);if(i<0)return false;i++}return true}
+function corrigeReto(e,lin){
+  for(let i=0;i<e.pr.length;i++){const[d,v,no=[]]=e.pr[i],r=ejecuta(lin,enOrden(d),opc(e,i)),M=x=>e.ci?x.toLowerCase():x;if(r.err)return{d,v,err:r.err,linea:r.linea};
+    if(r.sal.filter(x=>x.k==='i').length<d.length)return{d,v,pocos:true};const s=salida(r),t=e.ult?s.split('\n').at(-1):s;
+    if(!sale(M(t),v.map(M))||trozos(M(s)).some(x=>no.map(M).includes(x)))return{d,v,sale:s};
+    if(e.usa&&!r.usados.includes(e.usa))return{d,v,di:`El resultado es correcto, pero falta usar el módulo ${e.usa}.`};
+    for(const[n,a,q]of e.fun||[]){if(!(r.V[n] instanceof Fun))return{d,v,di:`Falta crear la función ${n}() con def.`};let x;try{x=r.llama(n,a)}catch(z){return{d,v,di:`La función ${n}() da un error al llamarla con ${a.join(', ')}.`}}
+      if(!igual(x,q))return{d,v,di:`${n}(${a.join(', ')}) tendría que devolver ${q}, pero devuelve ${esN(x)||x==null?pstr(x):'otra cosa'}.${x==null?' ¿Falta el return?':''}`}}}
+  return null}
+const piezasDe=e=>{const s=e.sol.map(sin);if(e.sang)return[];if(e.ini){const n=e.ini.map(sin);return[...n,...s.filter(l=>!n.includes(l)),...e.extra]}return[...s.filter((l,i)=>!e.fijas.includes(i)),...e.extra]};
+function corrige(e,prog){                          // null si es correcto; si no, la primera prueba que falla
+  const que=e.orden?charla:salida;
+  for(let i=0;i<e.pr.length;i++){const m=e.pr[i],a=ejecuta(e.sol,conMapa(m),opc(e,i)),b=ejecuta(prog,conMapa(m),opc(e,i));
+    if(b.err)return{m,err:b.err,linea:b.linea};
+    if(que(a)!==que(b))return{m,esp:que(a),sale:que(b)};
+    if(a.dur!==b.dur)return{m,di:`El programa imprime lo correcto, pero debería hacer pausas durante ${a.dur} segundos en total y hace ${b.dur}.`};
+    for(const v of e.vars||[])if(!(v in b.V)||pstr(a.V[v])!==pstr(b.V[v])||tipo(a.V[v])!==tipo(b.V[v]))return{m,va:v,esp:pstr(a.V[v]),sale:v in b.V?pstr(b.V[v])+(tipo(b.V[v])==='str'&&esN(a.V[v])?' como texto, no como número':''):'no existe'}}
+  return null}
+const limpia=s=>{s=s.trim().replace(/\s+/g,' ').replace(/[−–]/g,'-');const m=/^(['"])(.*)\1$/.exec(s);return m?m[2]:s};
+const acierta=(q,s)=>{s=limpia(s);if(q.ci)s=s.toLowerCase().replace(/\(\)$/,'').replace(/[.:]$/,'').trim();return q.r.some(r=>(q.ci?r.toLowerCase():r)===s)};
+
+// ---------------- NIVELES. EJ: ejercicios · RE: retos · PR: preguntas del rosco
+// sol: programa correcto · fijas: líneas ya puestas · ini: programa con errores · extra: bloques que sobran
+// sang: el alumno coloca las sangrías · orden: también se compara el orden de las preguntas · az: números al azar de cada prueba (de 0 a 1)
+const NIV=[
+{tema:'Módulo 1: print, input, variables y textos',
+EJ:[
+{t:'Completa los huecos',d:'El programa saluda y dice cuántos años cumplirás el año que viene. Faltan 3 bloques y te sobran 2.',
+ sol:["nombre = input('¿Cómo te llamas? ')","edad = int(input('¿Cuántos años tienes? '))","edad = edad + 1","print('¡Hola,', nombre)","print('El año que viene cumplirás', edad)"],fijas:[2,3],
+ extra:["edad = input('¿Cuántos años tienes? ')","print('El año que viene cumplirás', 'edad')"],
+ pr:[{'¿Cómo te llamas? ':'Ana','¿Cuántos años tienes? ':'13'},{'¿Cómo te llamas? ':'Leo','¿Cuántos años tienes? ':'14'}],
+ pista:'input() siempre devuelve un texto. Para poder sumar 1, antes hay que convertirlo en número con int().'},
+{t:'Ordena el programa',d:'Reparte las uvas entre los amigos: primero dice cuántas tocan a cada uno y después cuántas sobran. Se usan todos los bloques.',
+ sol:["uvas = int(input('¿Cuántas uvas hay? '))","amigos = int(input('¿Cuántos amigos sois? '))","cada_uno = uvas // amigos","sobran = uvas % amigos","print('Uvas para cada uno:', cada_uno)","print('Uvas que sobran:', sobran)"],fijas:[],extra:[],
+ pr:[{'¿Cuántas uvas hay? ':'50','¿Cuántos amigos sois? ':'4'},{'¿Cuántas uvas hay? ':'31','¿Cuántos amigos sois? ':'7'}],
+ pista:'Un dato no se puede usar antes de crearlo. Primero se piden los datos, después se calcula y al final se imprime.'},
+{t:'Busca en el texto',d:'Pide una frase, la pasa a minúsculas, dice cuántas letras tiene (contando espacios) y en qué posición está la palabra «uva». Te sobran 2 bloques.',
+ sol:["frase = input('Escribe una frase: ')","frase = frase.lower()","letras = len(frase)","lugar = frase.find('uva')","print('Frase:', frase)","print('Letras:', letras)","print('Posición de uva:', lugar)"],fijas:[],
+ extra:["letras = len('frase')","lugar = frase.find(uva)"],
+ pr:[{'Escribe una frase: ':'Las doce UVAS'},{'Escribe una frase: ':'Una Uva más'}],
+ pista:'Con comillas es un texto; sin comillas, una variable. «uva» es el texto que buscas y frase es una variable.'},
+{t:'Encuentra los 2 errores',d:'El programa tiene que decir la inicial del nombre y sumar 5 uvas de regalo, pero 2 líneas están mal. Quita las equivocadas y pon las correctas.',
+ sol:["nombre = input('Nombre: ')","uvas = int(input('Uvas: '))","total = uvas + 5","inicial = nombre[0]","print('Inicial:', inicial)","print('Total de uvas:', total)"],fijas:[],
+ ini:["nombre = input('Nombre: ')","uvas = input('Uvas: ')","total = uvas + 5","inicial = nombre[1]","print('Inicial:', inicial)","print('Total de uvas:', total)"],
+ extra:["uvas = int('Uvas: ')","inicial = nombre['0']"],
+ pr:[{'Nombre: ':'Marta','Uvas: ':'12'},{'Nombre: ':'Hugo','Uvas: ':'7'}],
+ pista:'Pulsa «Comprobar» y lee el error: te dice la línea. Y recuerda en qué número empiezan los índices de un texto.'},
+{t:'Monta tu juego',d:'Estos datos los usará tu partida. Pide el nombre y la velocidad del cesto; después, una uva vale 10 puntos y el carbón vale 15 puntos menos que una uva. Los dos print van al final. Te sobran 3 bloques.',
+ sol:["jugador = input('Nombre del jugador: ')","velocidad = int(input('Velocidad del cesto (1 a 9): '))","pixeles = velocidad * 4","uva = 10","carbon = uva - 15","print('¡A jugar,', jugador)","print('El cesto avanza', pixeles, 'píxeles')"],fijas:[],
+ extra:["velocidad = input('Velocidad del cesto (1 a 9): ')","pixeles = 'velocidad' * 4","carbon = 15 - uva"],vars:['uva','carbon','pixeles','jugador'],juego:true,
+ pr:[{'Nombre del jugador: ':'Ana','Velocidad del cesto (1 a 9): ':'5'},{'Nombre del jugador: ':'Leo','Velocidad del cesto (1 a 9): ':'3'}],
+ pista:'El carbón quita puntos, así que tiene que valer −5. Y para multiplicar la velocidad, tiene que ser un número.',
+ valida:r=>{const v=parseInt(pstr(r.V.velocidad),10);return v<1||v>9?'la velocidad tiene que estar entre 1 y 9':''},
+ datos:r=>({jugador:pstr(r.V.jugador),pixeles:nv(r.V.pixeles),uva:nv(r.V.uva),carbon:nv(r.V.carbon)}),defecto:{pixeles:20,uva:10,carbon:-5}}],
+RE:[
+{t:'Uvas para todos',d:'Pide cuántas personas van a la fiesta. Cada una se come 12 uvas. Imprime cuántas uvas hay que comprar.',
+ ini:"personas = int(input('¿Cuántas personas? '))\n",sol:["personas = int(input('¿Cuántas personas? '))","total = personas * 12","print('Hay que comprar', total)"],
+ pr:[[['9'],['108']],[['4'],['48']],[['25'],['300']]],pista:'Te faltan dos líneas: una que multiplique y guarde el resultado, y otra que lo imprima.'},
+{t:'Minutos y segundos',d:'Pide una cantidad de segundos. Imprime primero cuántos minutos completos son y después cuántos segundos sobran.',
+ ini:'',sol:["segundos = int(input('Segundos: '))","minutos = segundos // 60","resto = segundos % 60","print(minutos, 'min y', resto, 's')"],
+ pr:[[['135'],['2','15']],[['200'],['3','20']],[['59'],['0','59']]],pista:'Es como repartir uvas entre amigos: // dice cuántos minutos caben y % dice cuántos segundos sobran.'},
+{t:'Nombre en clave',d:'Pide primero el nombre y después el apellido. Imprime una clave, todo junto: las 2 primeras letras del nombre en minúsculas, la última letra del apellido y cuántas letras tiene el nombre.',
+ ini:'',sol:["nombre = input('Nombre: ')","apellido = input('Apellido: ')","inicio = nombre[0:2].lower()","ultima = apellido[len(apellido) - 1]","clave = inicio + ultima + str(len(nombre))","print('Tu clave es', clave)"],
+ pr:[[['Marta','Ruiz'],['maz5']],[['Hugo','Vidal'],['hul4']],[['Ana','Gil'],['anl3']]],pista:'Usa un slice [0:2], lower() y len(). Para unir un número a un texto, conviértelo antes con str().'}],
+PR:[
+{p:'¿Qué imprime?',c:"uvas = 3\nuvas = uvas + 2\nprint(uvas)",r:['5'],h:'Haz la cuenta de la segunda línea con el valor que tiene uvas en ese momento.',e:'uvas valía 3, se le suman 2 y pasa a valer 5.'},
+{p:'¿Qué imprime?',c:"texto = 'CAMPANA'\nprint(texto[0:4])",r:['CAMP'],h:'Empieza a contar las letras desde 0. El último número del slice no se incluye.',e:'[0:4] coge las letras 0, 1, 2 y 3. La 4 no se incluye.'},
+{p:'¿Qué imprime?',c:"print(len('feliz año'))",r:['9'],h:'len() cuenta todos los caracteres, también los espacios.',e:'len() también cuenta el espacio: 5 + 1 + 3 = 9.'},
+{p:'¿Qué función falta para mostrar el mensaje en pantalla?',c:"____('¡Feliz año!')",r:['print'],ci:1,h:'Es la primera función que visteis en el curso. Su nombre significa «imprimir».',e:'print() muestra mensajes en pantalla.'},
+{p:'¿Qué función falta para que el usuario escriba su nombre?',c:"nombre = ____('¿Cómo te llamas? ')",r:['input'],ci:1,h:'En inglés significa «entrada».',e:'input() pide un dato por teclado.'},
+{p:'¿Qué imprime?',c:"a = '5'\nb = '2'\nprint(a + b)",r:['52'],h:'Fíjate en las comillas: ¿son números o textos?',e:'Son textos, por las comillas: + los junta, no los suma.'},
+{p:'¿Qué imprime?',c:"texto = 'UVAS'\nprint(texto[1])",r:['V'],h:'La primera letra de un texto no es la número 1.',e:'Los índices empiezan en 0: la U es la 0 y la V es la 1.'},
+{p:'¿Qué imprime?',c:"texto = 'las doce uvas'\nprint(texto.find('doce'))",r:['4'],h:'Cuenta desde 0 hasta llegar a la «d». El espacio también cuenta.',e:'«doce» empieza en la posición 4, contando desde 0 y con el espacio.'},
+{p:'¿Qué tipo de dato devuelve siempre input()?',c:"dato = input('Escribe algo: ')",r:['str','string','cadena','texto','cadena de texto','una cadena','un texto','un string','cadena de caracteres'],ci:1,h:'Por eso hay que usar int() si queremos hacer cuentas con él.',e:'Siempre devuelve un texto (str), aunque se escriba un número.'},
+{p:'¿Qué función falta para convertir el texto en número entero?',c:"uvas = ____('12')\nprint(uvas + 1)",r:['int'],ci:1,h:'Es la abreviatura en inglés de «entero» (integer).',e:'int() convierte un texto en número entero.'},
+{p:'¿Qué imprime?',c:"print(14 // 5)",r:['2'],h:'// divide y se queda solo con la parte entera.',e:'// es la división entera: el 5 cabe 2 veces en 14.'},
+{p:'¿Qué imprime?',c:"texto = 'Uvas'\nprint(texto.find('uva'))",r:['-1'],h:'Compara bien las mayúsculas. ¿Qué devuelve find() cuando no encuentra nada?',e:'find() distingue mayúsculas. Como no encuentra «uva», devuelve -1.'}]},
+{tema:'Módulo 2: condiciones y ciclos',
+EJ:[
+{t:'Completa los huecos',d:'Con 100 puntos o más se gana la copa de oro. Con 50 o más, la de plata. Con menos de 50, no hay copa. Faltan 3 bloques y te sobran 3.',
+ sol:["puntos = int(input('¿Cuántos puntos tienes? '))","if puntos >= 100:","    print('¡Copa de oro!')","elif puntos >= 50:","    print('¡Copa de plata!')","else:","    print('Sigue entrenando')"],fijas:[0,2,4,6],
+ extra:["if puntos > 100:","elif puntos <= 50:","else puntos < 50:"],
+ pr:[{'¿Cuántos puntos tienes? ':'100'},{'¿Cuántos puntos tienes? ':'50'},{'¿Cuántos puntos tienes? ':'20'}],
+ pista:'«100 o más» incluye el 100. Y else nunca lleva condición: recoge todo lo demás.'},
+{t:'Coloca las sangrías',d:'Las líneas están en orden, pero sin sangrías. Las campanadas pares suenan DONG y las impares, ding. Al final, una sola vez, dice cuántos DONG han sonado. Usa los botones ◀ ▶ de cada línea.',
+ sol:["campanadas = int(input('¿Cuántas campanadas? '))","pares = 0","for i in range(1, campanadas + 1):","    if i % 2 == 0:","        print(i, '¡DONG!')","        pares = pares + 1","    else:","        print(i, 'ding')","print('Han sonado', pares, 'DONG')"],sang:true,fijas:[],extra:[],
+ pr:[{'¿Cuántas campanadas? ':'5'},{'¿Cuántas campanadas? ':'2'}],
+ pista:'Después de cada línea que acaba en dos puntos, lo que va dentro se mueve un paso a la derecha. El if está dentro del for.'},
+{t:'Ordena el programa',d:'El programa pide la contraseña hasta que se escribe «campana». Cada vez que se falla, avisa y la vuelve a pedir. Al final dice cuántos intentos han hecho falta. Te sobran 2 bloques.',
+ sol:["clave = input('Contraseña: ')","intentos = 1","while clave != 'campana':","    print('No es correcta')","    clave = input('Contraseña: ')","    intentos = intentos + 1","print('¡Dentro! Intentos:', intentos)"],fijas:[],orden:true,
+ extra:["while clave == 'campana':","intentos = '1'"],
+ pr:[{'Contraseña: ':['uva','reloj','campana']},{'Contraseña: ':['campana']}],
+ pista:'El ciclo while se repite mientras la condición es verdadera: aquí, mientras la contraseña NO sea la buena.'},
+{t:'Encuentra los 2 errores',d:'Es un juego de adivinar el número 7 con 3 intentos como máximo. Si aciertas, el ciclo termina. Hay 2 líneas mal: quítalas y pon las correctas.',
+ sol:["secreto = 7","for intento in range(1, 4):","    numero = int(input('Tu número: '))","    if numero == secreto:","        print('¡Sí! En el intento', intento)","        break","    elif numero < secreto:","        print('Es más grande')","    else:","        print('Es más pequeño')","print('Fin del juego')"],fijas:[],orden:true,
+ ini:["secreto = 7","for intento in range(1, 3):","numero = int(input('Tu número: '))","if numero = secreto:","print('¡Sí! En el intento', intento)","break","elif numero < secreto:","print('Es más grande')","else:","print('Es más pequeño')","print('Fin del juego')"],
+ extra:["for intento in range(0, 4):","if numero != secreto:"],
+ pr:[{'Tu número: ':['3','9','7']},{'Tu número: ':['7']},{'Tu número: ':['1','2','8']}],
+ pista:'Para comparar se usa ==, no =. Y en range(1, 3) el último número no se incluye: solo hay 2 intentos.'},
+{t:'Monta tu juego',d:'Estos datos los usará tu partida. Pide primero el nombre, después el modo y después la velocidad. Si la velocidad no está entre 1 y 9, la pide otra vez. En modo experto una uva vale 15 puntos; en otro caso, 10. Te sobran 3 bloques.',
+ sol:["jugador = input('Nombre del jugador: ')","modo = input('Modo (normal o experto): ')","velocidad = int(input('Velocidad del cesto (1 a 9): '))","while velocidad < 1 or velocidad > 9:","    velocidad = int(input('Tiene que ser de 1 a 9: '))","if modo == 'experto':","    uva = 15","else:","    uva = 10","print('¡A jugar,', jugador)","print('Cada uva vale', uva)"],fijas:[7,9,10],orden:true,
+ extra:["while velocidad < 1 and velocidad > 9:","if modo = 'experto':","uva = '15'"],vars:['uva','velocidad','modo','jugador'],juego:true,
+ pr:[{'Nombre del jugador: ':'Ana','Modo (normal o experto): ':'experto','Velocidad del cesto (1 a 9): ':'12','Tiene que ser de 1 a 9: ':['0','5']},{'Nombre del jugador: ':'Leo','Modo (normal o experto): ':'normal','Velocidad del cesto (1 a 9): ':'3','Tiene que ser de 1 a 9: ':[]}],
+ pista:'Un número no puede ser a la vez menor que 1 y mayor que 9: basta con que se cumpla una de las dos. ¿and u or?',
+ valida:r=>['normal','experto'].includes(pstr(r.V.modo))?'':'en el modo hay que escribir normal o experto, en minúsculas',
+ datos:r=>({jugador:pstr(r.V.jugador),pixeles:r.V.velocidad*4,uva:r.V.uva,carbon:-5,caida:r.V.modo==='experto'?430:280,modo:r.V.modo}),defecto:{pixeles:20,uva:10,carbon:-5,caida:280,modo:'normal'}}],
+RE:[
+{t:'La entrada a la fiesta',d:'Pide la edad. Si tiene menos de 12 años, imprime GRATIS. Si tiene 12 o más, imprime PAGA.',ci:true,
+ ini:"edad = int(input('¿Cuántos años tienes? '))\n",sol:["edad = int(input('¿Cuántos años tienes? '))","if edad < 12:","    print('GRATIS')","else:","    print('PAGA')"],
+ pr:[[['8'],['GRATIS'],['PAGA']],[['12'],['PAGA'],['GRATIS']],[['30'],['PAGA'],['GRATIS']],[['11'],['GRATIS'],['PAGA']]],pista:'Necesitas un if con su condición y dos puntos, un else con dos puntos, y un print dentro de cada uno con 4 espacios delante.'},
+{t:'La cuenta de las uvas',d:'Pide cuántas uvas se come cada invitado, uno detrás de otro, hasta que se escriba 0. Al terminar, imprime el total en la última línea.',ult:true,libre:true,
+ ini:'',sol:["total = 0","uvas = int(input('Uvas (0 para terminar): '))","while uvas != 0:","    total = total + uvas","    uvas = int(input('Uvas (0 para terminar): '))","print('Total:', total)"],
+ pr:[[['5','7','0'],['12']],[['0'],['0']],[['12','12','3','1','0'],['28']]],pista:'Empieza con total = 0. Repite con while mientras el número no sea 0: súmalo al total y pide el siguiente dentro del ciclo.'},
+{t:'Cazador de vocales',d:'Pide una palabra en minúsculas y sin tildes. Imprime cuántas vocales tiene.',ult:true,
+ ini:'',sol:["palabra = input('Palabra: ')","vocales = 0","for letra in palabra:","    if letra in 'aeiou':","        vocales = vocales + 1","print('Vocales:', vocales)"],
+ pr:[[['campanada'],['4']],[['uvas'],['2']],[['reloj'],['2']],[['murcielago'],['5']],[['zzz'],['0']]],pista:"Recorre la palabra con for letra in palabra: y comprueba si letra in 'aeiou'. Usa un contador que empiece en 0."}],
+PR:[
+{p:'¿Qué imprime?',c:"print(5 > 3 and 2 > 4)",r:['False'],ci:1,h:'Con and tienen que ser verdaderas las dos condiciones.',e:'5 > 3 es verdadero, pero 2 > 4 es falso. Con and, el resultado es False.'},
+{p:'¿Qué imprime?',c:"x = 7\nif x > 10:\n    print('A')\nelif x > 5:\n    print('B')\nelse:\n    print('C')",r:['B'],ci:1,h:'Comprueba las condiciones en orden y quédate con la primera que se cumpla.',e:'7 no es mayor que 10, pero sí mayor que 5: imprime B.'},
+{p:'¿Cuál es el último número que imprime?',c:"for i in range(5):\n    print(i)",r:['4'],h:'range(5) empieza en 0. ¿Cuántos números tiene?',e:'range(5) da 0, 1, 2, 3 y 4. El 5 no se incluye.'},
+{p:'¿Cuántas veces se imprime Uva?',c:"for i in range(2, 5):\n    print('Uva')",r:['3','3 veces'],h:'Escribe los números que da range(2, 5), sin incluir el último.',e:'range(2, 5) da 2, 3 y 4: son 3 vueltas.'},
+{p:'¿Qué imprime?',c:"uvas = 14\nwhile uvas > 5:\n    uvas = uvas - 4\nprint(uvas)",r:['2'],h:'Ve restando 4 y comprueba la condición en cada vuelta.',e:'14, 10, 6, 2. Con 2 ya no se cumple uvas > 5 y el ciclo termina.'},
+{p:'¿Qué palabra falta para «en cualquier otro caso»?',c:"if uvas == 12:\n    print('¡Feliz año!')\n____:\n    print('Te faltan uvas')",r:['else'],ci:1,h:'No lleva condición y va siempre al final.',e:'else recoge todo lo que no cumple el if.'},
+{p:'¿Qué operador falta para comprobar si son iguales?',c:"clave = 'uva'\nif clave ____ 'uva':\n    print('Correcto')",r:['=='],h:'Con un solo signo se guarda un valor. Para comparar…',e:'== compara. Un solo = guarda un valor en una variable.'},
+{p:'¿Qué palabra falta para salir del ciclo antes de tiempo?',c:"for i in range(12):\n    if input('¿Seguimos? ') == 'no':\n        ____",r:['break'],ci:1,h:'En inglés significa «romper».',e:'break termina el ciclo en ese momento.'},
+{p:'¿Qué imprime?',c:"total = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)",r:['10'],h:'i vale 1, 2, 3 y 4. Súmalos.',e:'1 + 2 + 3 + 4 = 10. El 5 no se incluye.'},
+{p:'¿Cuántas líneas imprime?',c:"for letra in 'campana':\n    print(letra)",r:['7','7 líneas','7 lineas'],h:'El for da una vuelta por cada letra.',e:'«campana» tiene 7 letras, así que hay 7 vueltas y 7 líneas.'},
+{p:'¿Qué imprime?',c:"print(10 != 10 or 4 <= 4)",r:['True'],ci:1,h:'Con or basta con que una de las dos sea verdadera.',e:'10 != 10 es falso, pero 4 <= 4 es verdadero. Con or, el resultado es True.'},
+{p:'¿Qué palabra falta para comprobar otra condición?',c:"if hora < 12:\n    print('Buenos días')\n____ hora < 20:\n    print('Buenas tardes')\nelse:\n    print('Buenas noches')",r:['elif'],ci:1,h:'Es una mezcla de else e if.',e:'elif comprueba otra condición si la anterior no se ha cumplido.'}]},
+{tema:'Módulo 3: funciones y módulos',
+EJ:[
+{t:'Completa los huecos',d:'La función repartir() calcula cuántas uvas tocan a cada amigo y devuelve el resultado. El programa la usa para imprimirlo. Faltan 3 bloques y te sobran 3.',
+ sol:["def repartir(uvas, amigos):","    return uvas // amigos","total = int(input('¿Cuántas uvas hay? '))","grupo = int(input('¿Cuántos amigos sois? '))","print('Uvas para cada uno:', repartir(total, grupo))"],fijas:[2,3],
+ extra:["def repartir():","print(uvas // amigos)","print('Uvas para cada uno:', repartir)"],
+ pr:[{'¿Cuántas uvas hay? ':'50','¿Cuántos amigos sois? ':'4'},{'¿Cuántas uvas hay? ':'31','¿Cuántos amigos sois? ':'7'}],
+ pista:'La función necesita dos parámetros y tiene que devolver el resultado con return. Para llamarla hacen falta los paréntesis con los datos.'},
+{t:'Coloca las sangrías',d:'La función campanadas() imprime todas las campanadas, con «¡Feliz año!» en la última, y al acabar devuelve cuántas uvas te has comido. El programa principal son las 3 últimas líneas. Usa los botones ◀ ▶.',
+ sol:["def campanadas(n):","    for i in range(1, n + 1):","        if i == n:","            print(i, '¡Feliz año!')","        else:","            print(i, 'Dong')","    return n","veces = int(input('¿Cuántas campanadas? '))","uvas = campanadas(veces)","print('Uvas comidas:', uvas)"],sang:true,fijas:[],extra:[],
+ pr:[{'¿Cuántas campanadas? ':'4'},{'¿Cuántas campanadas? ':'2'}],
+ pista:'return está dentro de la función, pero fuera del for: si lo pones dentro del ciclo, la función termina en la primera campanada.'},
+{t:'Ordena el programa',d:'Un duelo de dados. La función tirar_dado() saca un número al azar del 1 al 6 y lo devuelve. Tiras tú, después tu rival, y el programa dice si ganas. Te sobran 2 bloques.',
+ sol:["from random import randint","def tirar_dado():","    numero = randint(1, 6)","    return numero","yo = tirar_dado()","rival = tirar_dado()","print('Tú:', yo, 'Rival:', rival)","if yo > rival:","    print('¡Ganas el duelo!')","else:","    print('Esta vez no ganas')"],fijas:[4,9,10],
+ extra:["import randint","numero = randint(0, 6)"],
+ pr:[{},{},{},{}],az:[[.7,.2],[.1,.99],[0,0],[.99,.5]],
+ pista:'randint está dentro del módulo random: se importa con from random import randint, y va lo primero. Los dos números de randint sí se incluyen.'},
+{t:'Encuentra los 2 errores',d:'Cuenta atrás de Nochevieja: la función imprime los números hacia abajo, uno por segundo, y al final felicita. Hay 2 líneas mal: quítalas y pon las correctas.',
+ sol:["from time import sleep","def cuenta_atras(segundos):","    while segundos > 0:","        print(segundos)","        sleep(1)","        segundos = segundos - 1","    print('¡Feliz año nuevo!')","inicio = int(input('¿Desde qué número? '))","cuenta_atras(inicio)"],fijas:[],
+ ini:["from time import sleep","def cuenta_atras(segundos):","while segundos > 0:","print(segundos)","sleep(1)","segundos = segundos + 1","print('¡Feliz año nuevo!')","inicio = int(input('¿Desde qué número? '))","cuenta_atras(segundos)"],
+ extra:["cuenta_atras()","segundos - 1"],
+ pr:[{'¿Desde qué número? ':'3'},{'¿Desde qué número? ':'5'}],
+ pista:'La variable segundos solo existe dentro de la función. Y si cada vez le sumas 1, ¿cuándo llegará a 0?'},
+{t:'Monta tu juego',d:'Tu partida usará esta función cada vez que atrapes algo. Si es una uva dorada, devuelve un número al azar de 20 a 40; si es una uva normal, 10; y en otro caso (el carbón), −5. Te sobran 3 bloques.',
+ sol:["from random import randint","def valor(tipo):","    if tipo == 'dorada':","        return randint(20, 40)","    elif tipo == 'uva':","        return 10","    else:","        return -5","jugador = input('Nombre del jugador: ')","print('¡A jugar,', jugador)","print('Uva dorada:', valor('dorada'))","print('Uva:', valor('uva'))","print('Carbón:', valor('carbón'))"],fijas:[8,9,10,11,12],
+ extra:["if tipo == dorada:","return randint('20', '40')","print(10)"],juego:true,
+ pr:[{'Nombre del jugador: ':'Ana'},{'Nombre del jugador: ':'Leo'},{'Nombre del jugador: ':'Eva'}],az:[[.5],[0],[.99]],
+ pista:'dorada es un texto, así que lleva comillas; los números de randint no las llevan. Y para devolver un valor se usa return, no print.',
+ datos:(r,prog)=>({jugador:pstr(r.V.jugador),pixeles:24,prog}),defecto:{pixeles:24}}],
+RE:[
+{t:'Tu primera función',d:'Crea la función total_uvas(personas), que devuelve cuántas uvas hacen falta si cada persona se come 12. Después pide cuántas personas van e imprime el resultado usando la función.',
+ ini:"def total_uvas(personas):\n    ",sol:["def total_uvas(personas):","    return personas * 12","gente = int(input('¿Cuántas personas? '))","print('Uvas:', total_uvas(gente))"],fun:[['total_uvas',[4],48],['total_uvas',[10],120]],
+ pr:[[['9'],['108']],[['4'],['48']]],pista:'Dentro de la función basta una línea con return. Fuera, sin espacios delante, pide el número con int(input()) y llama a la función dentro de print.'},
+{t:'La uva de la suerte',d:'Saca un número al azar del 1 al 12 con randint e imprímelo. Si ha salido el 12, imprime también PREMIO. Si no, imprime SIGUE.',ci:true,
+ ini:'',sol:["from random import randint","numero = randint(1, 12)","print(numero)","if numero == 12:","    print('PREMIO')","else:","    print('SIGUE')"],az:[[.999],[0],[.5],[.9]],usa:'random',
+ ejm:'Si sale el 12, imprime <span class="u">12</span> y <span class="u">PREMIO</span>\nSi sale el 7, imprime <span class="u">7</span> y <span class="u">SIGUE</span>',
+ pr:[[[],['12','PREMIO'],['SIGUE']],[[],['1','SIGUE'],['PREMIO']],[[],['7','SIGUE'],['PREMIO']],[[],['11','SIGUE'],['PREMIO']]],pista:'Empieza con from random import randint. Guarda randint(1, 12) en una variable: si lo llamas dos veces, saldrán dos números distintos.'},
+{t:'Usa un módulo propio',d:'Ya tienes hecho el módulo fiesta.py. Impórtalo, pide cuántos kilos de uvas se compran e imprime lo que hay que pagar: primero calcula el precio y después aplícale el descuento.',usa:'fiesta',
+ mod:{fiesta:["def precio(kilos):","    return kilos * 3","","def descuento(total):","    if total > 20:","        return total - 5","    else:","        return total"]},
+ ini:'',sol:["import fiesta","kilos = int(input('Kilos: '))","total = fiesta.precio(kilos)","final = fiesta.descuento(total)","print('A pagar:', final)"],ult:true,
+ pr:[[['10'],['25']],[['4'],['12']],[['7'],['16']]],pista:'Con import fiesta, las funciones se llaman con el nombre del módulo delante: fiesta.precio(kilos). El resultado se lo pasas a fiesta.descuento().'}],
+PR:[
+{p:'¿Qué palabra falta para crear la función?',c:"____ saludo():\n    print('¡Feliz año!')",r:['def'],ci:1,h:'Son tres letras: es la abreviatura de «definir».',e:'Las funciones se crean con def.'},
+{p:'¿Qué palabra falta para que la función devuelva el resultado?',c:"def suma(a, b):\n    ____ a + b\n\nprint(suma(5, 7))",r:['return'],ci:1,h:'En inglés significa «devolver».',e:'return devuelve el resultado al programa.'},
+{p:'¿Qué imprime?',c:"def triple(n):\n    return n * 3\n\nprint(triple(6))",r:['18'],h:'Cambia n por 6 dentro de la función.',e:'n vale 6 y la función devuelve 6 * 3 = 18.'},
+{p:'¿Qué imprime en la segunda línea?',c:"def hola():\n    print('Hola')\n\nprint(hola())",r:['None'],ci:1,h:'La primera línea es Hola. ¿Qué devuelve una función que no tiene return?',e:'La función no tiene return, así que devuelve None.'},
+{p:'¿Qué módulo falta?',c:"from ____ import randint\n\nprint(randint(1, 6))",r:['random'],ci:1,h:'En inglés significa «al azar».',e:'randint está en el módulo random.'},
+{p:'¿Cuál es el número más grande que puede salir?',c:"from random import randint\n\nprint(randint(1, 12))",r:['12'],h:'randint no funciona como range: piensa en un dado, randint(1, 6).',e:'randint incluye los dos números: puede salir del 1 al 12.'},
+{p:'¿Qué función falta para que el programa espere 2 segundos?',c:"from time import ____\n\nprint('Tres…')\n____(2)\nprint('Dos…')",r:['sleep'],ci:1,h:'En inglés significa «dormir».',e:'sleep(2) detiene el programa 2 segundos.'},
+{p:'¿Qué imprime?',c:"print(round(3.7))",r:['4'],h:'round() redondea al entero más cercano.',e:'El entero más cercano a 3.7 es 4.'},
+{p:'¿Qué imprime?',c:"uvas = 5\n\ndef cambia():\n    uvas = 10\n\ncambia()\nprint(uvas)",r:['5'],h:'La variable que se crea dentro de la función es local.',e:'El uvas de dentro es otra variable, local. La de fuera sigue valiendo 5.'},
+{p:'¿Qué falta para usar la función del módulo?',c:"import fiesta\n\ntotal = ____.precio(3)",r:['fiesta'],ci:1,h:'Con import, delante de la función va el nombre del módulo.',e:'Con import fiesta, la función se llama fiesta.precio().'},
+{p:'¿Qué imprime?',c:"def doble(n):\n    return n * 2\n\nprint(doble(doble(5)))",r:['20'],h:'Empieza por la llamada de dentro.',e:'doble(5) devuelve 10 y doble(10) devuelve 20.'},
+{p:'¿Qué imprime?',c:"def mayor(a, b):\n    if a > b:\n        return a\n    else:\n        return b\n\nprint(mayor(4, 9))",r:['9'],h:'a vale 4 y b vale 9. ¿Se cumple la condición?',e:'4 > 9 es falso, así que devuelve b, que vale 9.'}]}];
+// Pruebas especiales (ejercicio 6). margen: cuántos fallos hacen falta para bajar de puntos
+const alea=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),una=a=>a[alea(0,a.length-1)];
+NIV[0].EJ.push({t:'La caja fuerte',esp:'caja',margen:1,d:'Cada programa imprime una cifra. Averigua las cuatro, escribe la combinación y abre la caja. No hace falta escribir código.',
+ pista:'// se queda con la parte entera, len() cuenta todos los caracteres y find() empieza a contar en 0.',
+ crea:()=>[`uvas = ${alea(15,29)}\namigos = ${alea(3,6)}\nuvas = uvas - 3\nprint(uvas // amigos)`,`palabra = '${una(['campana','turrón','regalo','estrella','nieve'])}'\npalabra = palabra + '!'\nprint(len(palabra))`,`a = '${alea(1,4)}'\nb = int(a) + int(a)\nprint(b + 1)`,`frase = 'Feliz año'\nprint(frase.find('${una(['l','i','z','a','o'])}'))`]});
+// mapas: # árbol · R regalo · T trineo (empieza mirando a la derecha) · max: líneas como mucho
+const MAPAS=[
+{m:['T....R.','.......','.#.....','.....R.','..#....'],max:5,ay:'Usa un for para avanzar varias casillas, gira y usa otro for.',sol:[['for',0,5],['avanza',1],['derecha',0],['for',0,3],['avanza',1]]},
+{m:['T..#...','.R.....','#.R...#','...R...','.#..R..'],max:5,ay:'Es una escalera: avanza, gira a la derecha, avanza y gira a la izquierda. Ese escalón se repite 4 veces.',sol:[['for',0,4],['avanza',1],['derecha',1],['avanza',1],['izquierda',1]]},
+{m:['T....R#','.#.....','...R...','#R...R.','.....#.'],max:6,con:true,ay:'En cada vuelta del for hay que decidir: si hay un árbol delante, gira a la derecha; si no, avanza. Necesitas unas 20 vueltas.',sol:[['for',0,20],['if',1],['derecha',2],['else',1],['avanza',2]]}];
+const orden=([k,g,n])=>pone(k==='for'?`for i in range(${n}):`:k==='if'?'if hay_arbol():':k==='else'?'else:':k+'()',g);
+function viaje(M,P){let x=0,y=0,d=0,giro=0;const R=new Set(),F={};M.m.forEach((f,j)=>[...f].forEach((z,i)=>{if(z==='R')R.add(i+','+j);if(z==='T'){x=i;y=j}}));
+  const paso=[{x,y,giro,r:[...R],l:0}],DX=[1,0,-1,0],DY=[0,1,0,-1],ap=l=>paso.push({x,y,giro,r:[...R],l}),fin=t=>{F.t=t;throw juego(t)};
+  const ve=()=>(M.m[y+DY[d]]||'')[x+DX[d]];
+  const r=ejecuta(P.map(orden),()=>'',{ext:{avanza:l=>{const z=ve();if(z==null||z==='#'){F.l=l;fin(z==='#'?'árbol':'borde')}x+=DX[d];y+=DY[d];R.delete(x+','+y);ap(l);if(!R.size)fin('gana');return null},
+    derecha:l=>{d=(d+1)%4;giro+=90;ap(l);return null},izquierda:l=>{d=(d+3)%4;giro-=90;ap(l);return null},hay_arbol:()=>{const z=ve();return z==null||z==='#'}}});
+  return{paso,fin:F.t||null,quedan:R.size,err:F.t?null:r.err,linea:r.linea}}
+NIV[1].EJ.push({t:'Lleva el trineo',esp:'trineo',margen:3,d:'Da órdenes al trineo para que recoja todos los regalos sin chocar. Son 3 mapas, y en cada uno hay un máximo de líneas: usa for para repetir.'});
+NIV[2].EJ.push({t:'Sé el ordenador',esp:'traza',margen:2,d:'Ahora el ordenador eres tú: sigue el programa línea a línea y escribe cuánto vale cada variable en cada momento.',
+ cod:a=>['def doble(n):','    r = n * 2','    return r','',`uvas = ${a}`,'for i in range(2):','    uvas = doble(uvas)','    uvas = uvas - 1','print(uvas)'],
+ crea:()=>alea(2,5),
+ // pasos: [línea, variable, valor, explicación, cuándo desaparecen las variables de la función]
+ pasos:a=>{const P=[];let u=a;for(let i=0;i<2;i++){P.push([6,'i',i,`En la vuelta ${i+1}, range(2) da el ${i}: empieza a contar en 0.`]);P.push([1,'n',u,`La línea 7 llama a doble(uvas), y uvas vale ${u}. Ese valor llega a n.`]);P.push([2,'r',u*2,`n vale ${u}, y ${u} * 2 son ${u*2}.`]);P.push([7,'uvas',u*2,`La función devuelve r, que vale ${u*2}, y se guarda en uvas.`,true]);P.push([8,'uvas',u*2-1,`uvas valía ${u*2}; al restar 1 queda en ${u*2-1}.`]);u=u*2-1}P.push([9,'pantalla',u,`Se imprime el valor de uvas: ${u}.`]);return P}});
+let EJ,RE,PR,N=0;const pasaA=n=>{N=n;({EJ,RE,PR}=NIV[n])};pasaA(0);
+
+;// ---------------- AMPLIACIÓN: 4 ejercicios más (van antes de «Monta tu juego») y 12 preguntas más por nivel
+// Cada rosco elige al azar 12 de las 24 preguntas de su nivel.
+[[[ // NIVEL 1
+{t:'Completa los huecos',d:'En la frutería, el kilo de uvas cuesta 3 euros. El programa pide cuántos kilos compras, dice cuánto pagas y cuánto te devuelven si pagas con 20 euros. Faltan 2 bloques y te sobran 2.',
+ sol:["kilos = int(input('¿Cuántos kilos de uvas? '))","precio = kilos * 3","print('Son', precio, 'euros')","cambio = 20 - precio","print('Con 20 euros, te devuelven', cambio)"],fijas:[0,2,4],
+ extra:["precio = 'kilos' * 3","cambio = precio - 20"],
+ pr:[{'¿Cuántos kilos de uvas? ':'4'},{'¿Cuántos kilos de uvas? ':'2'}],
+ pista:'kilos es una variable: sin comillas. Y el cambio es lo que pagas menos lo que cuesta.'},
+{t:'Ordena el programa',d:'Pide un deseo para el año nuevo, lo imprime en mayúsculas y después dice cuántas letras «a» tiene. Te sobran 2 bloques.',
+ sol:["deseo = input('Escribe tu deseo: ')","grande = deseo.upper()","print(grande)","cuantas = deseo.count('a')","print('Tiene', cuantas, 'letras a')"],fijas:[],
+ extra:["grande = upper(deseo)","print('grande')"],
+ pr:[{'Escribe tu deseo: ':'viajar a la playa'},{'Escribe tu deseo: ':'un perro'}],
+ pista:'upper() y count() son métodos: van detrás del texto y un punto. Primero hay que pedir el deseo.'},
+{t:'Encuentra los 2 errores',d:'El programa pide tu nombre y tu edad, y dice cuántos meses has vivido, más o menos. Hay 2 líneas mal: quítalas y pon las correctas.',
+ sol:["nombre = input('¿Cómo te llamas? ')","edad = int(input('¿Cuántos años tienes? '))","meses = edad * 12","print(nombre, 'ha vivido unos', meses, 'meses')"],fijas:[],orden:true,
+ ini:["nombre = input('¿Cómo te llamas? ')","edad = input('¿Cuántos años tienes? ')","meses = edad * 12","print(nombre, 'ha vivido unos', 'meses', 'meses')"],
+ extra:["edad = int('¿Cuántos años tienes? ')","print(nombre + 'ha vivido unos' + meses)"],
+ pr:[{'¿Cómo te llamas? ':'Ana','¿Cuántos años tienes? ':'12'},{'¿Cómo te llamas? ':'Leo','¿Cuántos años tienes? ':'9'}],
+ pista:'input() siempre devuelve texto: para multiplicar, antes hay que convertirlo con int(). Y una variable no lleva comillas.'},
+{t:'Completa los huecos',d:'El programa pide una palabra secreta y da dos pistas: la primera letra y la última. Al final imprime sus 3 primeras letras. Faltan 2 bloques y te sobran 2.',
+ sol:["palabra = input('Palabra secreta: ')","primera = palabra[0]","ultima = palabra[len(palabra) - 1]","print('Empieza por', primera, 'y acaba en', ultima)","print('Sus 3 primeras letras:', palabra[0:3])"],fijas:[0,3,4],
+ extra:["primera = palabra[1]","ultima = palabra[len(palabra)]"],
+ pr:[{'Palabra secreta: ':'turrón'},{'Palabra secreta: ':'campana'}],
+ pista:'Las posiciones empiezan en 0. Si la palabra tiene 6 letras, la última está en la posición 5: len(palabra) - 1.'}],
+[{p:'¿Qué imprime?',c:"texto = 'turrón'\nprint(texto.upper())",r:['TURRÓN','TURRON'],h:'upper() pasa todo el texto a mayúsculas.',e:'upper() devuelve TURRÓN, todo en mayúsculas.'},
+{p:'¿Qué imprime?',c:"print(17 % 5)",r:['2'],h:'% da el resto de la división.',e:'17 entre 5 cabe 3 veces (15) y sobran 2.'},
+{p:'¿Qué imprime?',c:"print('ja' * 3)",r:['jajaja'],ci:1,h:'Un texto por un número repite el texto.',e:"'ja' * 3 repite ja tres veces: jajaja."},
+{p:'¿Qué función falta para convertir el número en texto?',c:"edad = 12\nprint('Tengo ' + ____(edad) + ' años')",r:['str'],ci:1,h:'Es lo contrario de int(). Son tres letras.',e:'str() convierte en texto. Sin ella, no se puede sumar un texto y un número.'},
+{p:'¿Qué imprime?',c:"print(len('uva') + 2)",r:['5'],h:'Primero cuenta las letras de uva.',e:"len('uva') es 3, y 3 + 2 = 5."},
+{p:'¿Qué imprime?',c:"uvas = '12'\nprint(uvas + uvas)",r:['1212'],h:'Fíjate en las comillas: ¿es un número o un texto?',e:"'12' es un texto, y sumar textos los pega: 1212."},
+{p:'¿Qué imprime?',c:"frase = 'feliz navidad'\nprint(frase.count('a'))",r:['2'],h:'count() cuenta cuántas veces aparece.',e:'Solo hay a en navidad, y hay 2.'},
+{p:'¿Qué método falta para pasar el texto a minúsculas?',c:"texto = 'HOLA'\nprint(texto.____())",r:['lower'],ci:1,h:'Es lo contrario de upper().',e:'lower() devuelve el texto en minúsculas.'},
+{p:'¿Qué imprime?',c:"precio = 7\nprecio = precio * 2\nprecio = precio - 4\nprint(precio)",r:['10'],h:'Ve línea a línea: cada vez cambia el valor.',e:'7 por 2 son 14, y 14 menos 4 son 10.'},
+{p:'¿Qué imprime?',c:"texto = 'Nochevieja'\nprint(texto[5:9])",r:['viej'],ci:1,h:'Cuenta desde 0. La posición 9 no se incluye.',e:'Las posiciones 5, 6, 7 y 8 son v, i, e y j.'},
+{p:'¿Qué imprime?',c:"print('uva'.replace('u', 'U'))",r:['Uva'],h:'replace() cambia un trozo de texto por otro.',e:'Cambia la u minúscula por U mayúscula: Uva.'},
+{p:'¿Qué imprime?',c:"x = int('8') + int('2')\nprint(x)",r:['10'],h:'int() convierte los textos en números antes de sumar.',e:'Con int(), se suman números: 8 + 2 = 10.'}]],
+[[ // NIVEL 2
+{t:'Coloca las sangrías',d:'El programa imprime 5 líneas de la tabla de multiplicar que se pida. Si el resultado es mayor que 20, añade «¡grande!». Al final, una sola vez, dice que ha terminado. Usa los botones ◀ ▶.',
+ sol:["numero = int(input('¿Qué tabla quieres? '))","for i in range(1, 6):","    resultado = numero * i","    if resultado > 20:","        print(numero, 'x', i, '=', resultado, '¡grande!')","    else:","        print(numero, 'x', i, '=', resultado)","print('Fin de la tabla')"],sang:true,fijas:[],extra:[],
+ pr:[{'¿Qué tabla quieres? ':'6'},{'¿Qué tabla quieres? ':'3'}],
+ pista:'Cada vuelta calcula el resultado y decide: el if y el else van dentro del for, a la misma altura que resultado.'},
+{t:'Completa los huecos',d:'En la noria pueden subir quienes tengan 8 años o más y midan 120 cm o más. Si tiene la edad pero no la altura, avisa de que le falta altura. Faltan 3 bloques y te sobran 3.',
+ sol:["edad = int(input('Edad: '))","altura = int(input('Altura en cm: '))","if edad >= 8 and altura >= 120:","    print('Puedes subir')","elif edad >= 8:","    print('Te falta altura')","else:","    print('Todavía eres pequeño')"],fijas:[0,1,3,5,7],
+ extra:["if edad >= 8 or altura >= 120:","elif altura >= 120:","else edad < 8:"],
+ pr:[{'Edad: ':'9','Altura en cm: ':'130'},{'Edad: ':'9','Altura en cm: ':'110'},{'Edad: ':'6','Altura en cm: ':'140'},{'Edad: ':'6','Altura en cm: ':'100'}],
+ pista:'Para subir se tienen que cumplir las dos cosas a la vez: and. Y else nunca lleva condición.'},
+{t:'Ordena el programa',d:'La hucha de Navidad: pide monedas hasta reunir 20 euros o más. Después de cada moneda, dice cuánto llevas. Al final avisa de que está llena. Te sobran 2 bloques.',
+ sol:["total = 0","while total < 20:","    moneda = int(input('Moneda: '))","    total = total + moneda","    print('Llevas', total)","print('¡Hucha llena!')"],fijas:[],orden:true,
+ extra:["while total > 20:","total = moneda"],
+ pr:[{'Moneda: ':['5','10','2','5']},{'Moneda: ':['20']}],
+ pista:'El ciclo se repite MIENTRAS falte dinero. Y para ir sumando hay que usar lo que ya había: total + moneda.'},
+{t:'Encuentra los 2 errores',d:'El programa dibuja un árbol de Navidad con estrellas: la primera fila tiene 1, la segunda 2, y así hasta el número de filas que se pide. Hay 2 líneas mal: quítalas y pon las correctas.',
+ sol:["filas = int(input('¿Cuántas filas? '))","for i in range(1, filas + 1):","    print('*' * i)","print('¡Árbol terminado!')"],fijas:[],
+ ini:["filas = input('¿Cuántas filas? ')","for i in range(1, filas):","print('*' * i)","print('¡Árbol terminado!')"],
+ extra:["for i in range(0, filas + 1):","print('*' + i)"],
+ pr:[{'¿Cuántas filas? ':'4'},{'¿Cuántas filas? ':'1'}],
+ pista:'range() necesita un número, no un texto. Y el último número de range() no se incluye: para llegar a filas, hay que poner filas + 1.'}],
+[{p:'¿Qué imprime?',c:"x = 4\nif x > 2 and x < 6:\n    print('dentro')\nelse:\n    print('fuera')",r:['dentro'],ci:1,h:'¿Se cumplen las dos condiciones?',e:'4 es mayor que 2 y menor que 6: se cumplen las dos.'},
+{p:'¿Cuántas vueltas da el ciclo?',c:"n = 0\nwhile n < 10:\n    n = n + 3",r:['4','4 vueltas'],ci:1,h:'Apunta cuánto vale n después de cada vuelta.',e:'n vale 3, 6, 9 y 12. Con 12 ya no se cumple: 4 vueltas.'},
+{p:'¿Qué imprime?',c:"print(not 3 > 5)",r:['True'],ci:1,h:'not da la vuelta: verdadero pasa a falso y falso, a verdadero.',e:'3 > 5 es False, y not False es True.'},
+{p:'¿Qué palabra falta para repetir mientras se cumpla la condición?',c:"uvas = 0\n____ uvas < 12:\n    uvas = uvas + 1",r:['while'],ci:1,h:'En inglés significa «mientras».',e:'while repite mientras la condición sea verdadera.'},
+{p:'¿Cuál es el último número que imprime?',c:"for i in range(3):\n    print(i * 2)",r:['4'],h:'range(3) da 0, 1 y 2.',e:'El último valor de i es 2, y 2 * 2 = 4.'},
+{p:'¿Qué palabra falta para recorrer las letras?',c:"for letra ____ 'uva':\n    print(letra)",r:['in'],ci:1,h:'Significa «en» o «dentro de».',e:'for letra in texto recorre las letras una a una.'},
+{p:'¿Qué imprime?',c:"c = 0\nfor letra in 'turrón':\n    if letra == 'r':\n        c = c + 1\nprint(c)",r:['2'],h:'Cuenta las r de turrón.',e:'turrón tiene dos r seguidas: c llega a 2.'},
+{p:'¿Qué operador falta para «distinto de»?',c:"clave = input('Clave: ')\nwhile clave ____ 'uva':\n    clave = input('Clave: ')",r:['!='],h:'Es una exclamación y un igual.',e:'!= significa distinto: se repite mientras la clave no sea uva.'},
+{p:'¿Qué imprime?',c:"for i in range(10):\n    if i == 3:\n        break\nprint(i)",r:['3'],h:'break sale del ciclo en ese momento.',e:'Cuando i vale 3, break corta el ciclo, e i se queda en 3.'},
+{p:'¿Qué imprime?',c:"x = 5\nwhile x > 0:\n    x = x - 2\nprint(x)",r:['-1'],h:'Resta 2 y comprueba la condición en cada vuelta.',e:'5, 3, 1 y −1. Con −1 ya no es mayor que 0.'},
+{p:'¿Qué palabra falta para que se cumplan las dos condiciones?',c:"if edad > 12 ____ edad < 18:\n    print('Adolescente')",r:['and'],ci:1,h:'En inglés significa «y».',e:'and exige que se cumplan las dos. or bastaría con una.'},
+{p:'¿Qué imprime?',c:"n = 12\nif n % 2 == 0:\n    print('par')\nelse:\n    print('impar')",r:['par'],ci:1,h:'¿Cuánto sobra al dividir 12 entre 2?',e:'12 % 2 es 0, así que 12 es par.'}]],
+[[ // NIVEL 3
+{t:'Completa los huecos',d:'La función felicitar() recibe un nombre y una edad, felicita el año y dice cuántos años se cumplen este año. El programa pide los datos y llama a la función. Faltan 2 bloques y te sobran 3.',
+ sol:["def felicitar(nombre, edad):","    print('¡Feliz año,', nombre + '!')","    print('Este año cumples', edad + 1)","quien = input('¿Cómo te llamas? ')","edad_hoy = int(input('¿Cuántos años tienes? '))","felicitar(quien, edad_hoy)"],fijas:[0,1,3,4],orden:true,
+ extra:["felicitar()","print('Este año cumples', edad) + 1","felicitar(nombre, edad)"],
+ pr:[{'¿Cómo te llamas? ':'Ana','¿Cuántos años tienes? ':'11'},{'¿Cómo te llamas? ':'Leo','¿Cuántos años tienes? ':'12'}],
+ pista:'Dentro de la función se usan sus parámetros. Al llamarla, se le pasan las variables del programa: quien y edad_hoy.'},
+{t:'Coloca las sangrías',d:'La función es_par() devuelve True si el número es par y False si no lo es. El programa la usa con los números del 1 al 4. Usa los botones ◀ ▶.',
+ sol:["def es_par(n):","    if n % 2 == 0:","        return True","    else:","        return False","for i in range(1, 5):","    if es_par(i):","        print(i, 'es par')","    else:","        print(i, 'es impar')"],sang:true,fijas:[],extra:[],pr:[{}],
+ pista:'El for no va dentro de la función: empieza en la columna 0. Dentro del for, el if decide qué imprimir.'},
+{t:'Ordena el programa',d:'El sorteo de Navidad: la función bola() devuelve un número al azar del 1 al 99. Se sacan dos bolas, se imprimen y se dice cuánto suman. Te sobran 2 bloques.',
+ sol:["from random import randint","def bola():","    return randint(1, 99)","primera = bola()","segunda = bola()","print('Han salido', primera, 'y', segunda)","print('Suman', primera + segunda)"],fijas:[0],
+ extra:["def bola(randint):","return randint(1, 100)"],
+ pr:[{},{},{}],az:[[0,.5],[.99,.3],[.25,.75]],
+ pista:'La función se crea antes de usarla, y no necesita parámetros. randint incluye los dos números.'},
+{t:'Encuentra los 2 errores',d:'La función media() recibe tres notas y devuelve su media con un decimal. El programa pide las tres notas y dice la media. Hay 2 líneas mal: quítalas y pon las correctas.',
+ sol:["def media(a, b, c):","    total = a + b + c","    return round(total / 3, 1)","n1 = int(input('Nota 1: '))","n2 = int(input('Nota 2: '))","n3 = int(input('Nota 3: '))","resultado = media(n1, n2, n3)","print('Tu media es', resultado)"],fijas:[],orden:true,
+ ini:["def media(a, b, c):","total = a + b + c","print(round(total / 3, 1))","n1 = int(input('Nota 1: '))","n2 = int(input('Nota 2: '))","n3 = int(input('Nota 3: '))","resultado = media(n1, n2)","print('Tu media es', resultado)"],
+ extra:["return total","resultado = media()"],
+ pr:[{'Nota 1: ':'7','Nota 2: ':'8','Nota 3: ':'6'},{'Nota 1: ':'10','Nota 2: ':'9','Nota 3: ':'9'}],
+ pista:'Para guardar el resultado en una variable, la función tiene que devolverlo con return. Y si la función tiene 3 parámetros, hay que pasarle 3 valores.'}],
+[{p:'¿Qué imprime?',c:"def resta(a, b):\n    return a - b\n\nprint(resta(10, 4))",r:['6'],h:'a vale 10 y b vale 4.',e:'La función devuelve 10 − 4 = 6.'},
+{p:'¿Qué imprime?',c:"def saluda(nombre):\n    return 'Hola ' + nombre\n\nprint(saluda('Eva'))",r:['Hola Eva'],ci:1,h:'nombre vale Eva dentro de la función.',e:"Devuelve 'Hola ' + 'Eva': Hola Eva."},
+{p:'¿Cuál es el número más pequeño que puede salir?',c:"from random import randint\n\nprint(randint(5, 10))",r:['5'],h:'randint incluye los dos números.',e:'randint(5, 10) da cualquier número del 5 al 10, los dos incluidos.'},
+{p:'¿Qué falta para usar la función?',c:"def campana():\n    print('Dong')\n\n____()",r:['campana'],ci:1,h:'Para llamar a una función, se escribe su nombre y paréntesis.',e:'campana() ejecuta el código de la función.'},
+{p:'¿Qué imprime?',c:"print(round(2.567, 1))",r:['2.6'],h:'El segundo número dice cuántos decimales se dejan.',e:'Con un decimal, 2.567 se redondea a 2.6.'},
+{p:'¿Qué palabra falta para importar solo randint?',c:"____ random import randint",r:['from'],ci:1,h:'En inglés significa «desde».',e:'from módulo import función trae solo esa función.'},
+{p:'¿Qué imprime?',c:"def cuadrado(n):\n    return n * n\n\nx = cuadrado(3) + 1\nprint(x)",r:['10'],h:'Primero calcula cuadrado(3).',e:'cuadrado(3) devuelve 9, y 9 + 1 = 10.'},
+{p:'¿Cuánto vale n dentro de la función?',c:"def doble(n):\n    return n * 2\n\nprint(doble(4))",r:['4'],h:'n recibe el valor que va entre paréntesis al llamar a la función.',e:'Al llamar a doble(4), el parámetro n vale 4.'},
+{p:'¿Qué imprime?',c:"import random\n\nn = random.randint(3, 3)\nprint(n)",r:['3'],h:'¿Qué números hay entre 3 y 3?',e:'Solo puede salir el 3.'},
+{p:'¿Qué imprime en la última línea?',c:"def dos():\n    print('A')\n    return 'B'\n\nprint(dos())",r:['B'],ci:1,h:'La función imprime una cosa y devuelve otra.',e:'Primero se imprime A dentro de la función; después, el print de fuera imprime lo que devuelve: B.'},
+{p:'¿Qué imprime?',c:"def uvas():\n    return 12\n\ntotal = uvas() + uvas()\nprint(total)",r:['24'],h:'Cada llamada devuelve 12.',e:'12 + 12 = 24.'},
+{p:'¿Qué módulo falta para usar sleep?',c:"from ____ import sleep\n\nsleep(1)",r:['time'],ci:1,h:'En inglés significa «tiempo».',e:'sleep está en el módulo time.'}]]
+].forEach(([ej,pr],n)=>{NIV[n].EJ.splice(4,0,...ej);NIV[n].PR.push(...pr)});
+/*FIN MOTOR*/
+
+const PTS=[200,120,40],CLAVE='reto12uvas-v4',CPISTA=20,COTRA=40,TRETO=45,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const baraja=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const UVA='<svg viewBox="0 0 40 44" aria-label="uva"><path d="M20 10V2" stroke="#4ade80" stroke-width="3"/><g fill="#c064fa" stroke="#2a0f3d"><circle cx="9" cy="14" r="6"/><circle cx="20" cy="14" r="6"/><circle cx="31" cy="14" r="6"/><circle cx="14.500" cy="24" r="6"/><circle cx="25.500" cy="24" r="6"/><circle cx="20" cy="34" r="6"/></g></svg>';
+let G=null,S=null,reloj=null,bucle=0,sonido=false,ac=null;
+const nuevo=n=>({nombre:n,sg:null,tot:0,seg:0,fase:'taller',ej:0,fallos:0,hecho:false,piezas:null,prog:null,res:[],reto:null,resE:[],falR:[0,0,0],txt:['','',''],t:{ej:[0,0,0,0,0,0],ret:[0,0,0],resumen:0,rosco:0,partida:0},rosco:null,datos:null,partidas:[]});
+const segundos=t=>[...t.ej,...t.ret,t.resumen,t.rosco,t.partida].reduce((a,b)=>a+b,0);
+const guarda=()=>{if(S){S.tot=total();S.seg=segundos(S.t);G.niv[N]=S}try{localStorage.setItem(CLAVE,JSON.stringify(G))}catch(e){}};
+const granTotal=()=>G.niv.reduce((a,s,i)=>a+(s?(S&&i===N?total():s.tot):0),0);
+const lee=()=>{try{return JSON.parse(localStorage.getItem(CLAVE))}catch(e){return null}};
+const suma=a=>a.reduce((x,r)=>x+(r?r.p:0),0),gana=a=>a.filter(r=>r&&r.p>0).length;
+const pTaller=()=>suma(S.res)+suma(S.resE),TEJ=20,tRosco=()=>120+TEJ*gana(S.res)+TRETO*gana(S.resE);
+const uvas=()=>S.rosco?S.rosco.est.filter(e=>e==='ok').length:0;
+const pRosco=()=>S.rosco?uvas()*100+(S.rosco.extra||0):0,pPartida=()=>Math.max(0,...S.partidas);
+const total=()=>pTaller()+pRosco()+pPartida();
+function pita(f,d=.15){if(!sonido)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+const bien=()=>[523,659,784].forEach((f,i)=>setTimeout(()=>pita(f,.25),i*90));
+function barra(){luces();nieva(!S);
+  const f=S?S.fase:'';
+  $('#barra').innerHTML=`<b>El reto de las 12 uvas${S?' · Nivel '+(N+1):''}</b><div class="pasos">${S?[['taller','1. Taller'],['rosco','2. Rosco'],['partida','3. Partida']].map(([k,t])=>`<span class="${f===k?'on':''}">${t}</span>`).join(''):''}</div>`+
+  (S?(f==='taller'?`<span class="ficha t">Rosco: ${mmss(tRosco())}</span>`:'')+`<span class="ficha" id="pts">Puntos del nivel: ${total()}</span><span class="ficha" id="tot3" style="border-color:var(--ver);color:#bbf7d0">Total: ${granTotal()}</span>`+(f==='rosco'&&!(S.rosco&&S.rosco.fin)?'':'<button class="btn s" id="mn">Niveles</button>'):'')+`<button class="btn s" id="son">Sonido: ${sonido?'sí':'no'}</button>`;
+  $('#son').onclick=()=>{sonido=!sonido;barra();pita(700)};if($('#mn'))$('#mn').onclick=()=>{guarda();menu()}}
+// ---------------- NAVIDAD (solo adorno)
+const QUIETO=matchMedia('(prefers-reduced-motion:reduce)').matches,LUZ=['#f87171','#facc15','#4ade80','#38bdf8','#e879f9'];
+function luces(){const w=innerWidth,n=Math.max(4,Math.round(w/150)),p=w/n;let d='M0 2',b='';
+  for(let i=0;i<n;i++){d+=` Q${(i+.5)*p} 18 ${(i+1)*p} 2`;for(let j=0;j<3;j++){const t=(j+.5)/3,x=(i+t)*p,y=2+32*t*(1-t);b+=`<ellipse cx="${x}" cy="${y+6}" rx="3.600" ry="5.500" fill="${LUZ[(i*3+j)%5]}"/><rect x="${x-2}" y="${y-1}" width="4" height="3" fill="#64748b"/>`}}
+  $('#luces').innerHTML=`<svg viewBox="0 0 ${w} 24"><path d="${d}" fill="none" stroke="#64748b" stroke-width="1.500"/>${b}</svg>`}
+let cae=0,copos=[];
+function nieva(si){const k=$('#nieve'),x=k.getContext('2d');cancelAnimationFrame(cae);cae=0;k.width=innerWidth;k.height=innerHeight;if(!si)return;
+  const n=Math.min(130,Math.round(innerWidth/11));while(copos.length<n)copos.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,f:Math.random()*7});copos.length=n;let a=performance.now();
+  const paso=t=>{const d=Math.min(.05,(t-a)/1000);a=t;x.clearRect(0,0,k.width,k.height);x.fillStyle='#e2e8f0';
+    for(const o of copos){o.y+=(18+o.r*14)*d/k.height;if(o.y>1.02){o.y=-.02;o.x=Math.random()}x.globalAlpha=.25+o.r*.15;x.beginPath();x.arc(o.x*k.width+Math.sin(t/1400+o.f)*12,o.y*k.height,o.r,0,7);x.fill()}
+    if(!QUIETO)cae=requestAnimationFrame(paso)};paso(a)}
+let fuego=0;
+const apaga=()=>{cancelAnimationFrame(fuego);$('#fiesta')?.remove()};
+function fiesta(cohetes){apaga();if(QUIETO)return;const k=document.createElement('canvas');k.id='fiesta';k.setAttribute('aria-hidden','true');document.body.append(k);const x=k.getContext('2d'),W=k.width=innerWidth,H=k.height=innerHeight,P=[],DUR=cohetes?8:4;let a=performance.now(),t=0,prox=0;
+  if(!cohetes)for(let i=0;i<170;i++)P.push({x:Math.random()*W,y:-Math.random()*H*.7-10,vx:(Math.random()-.5)*50,vy:170+Math.random()*170,g:0,c:LUZ[i%5],s:5+Math.random()*6,r:Math.random()*7,v:9,m:9});
+  const paso=n=>{const d=Math.min(.05,(n-a)/1000);a=n;t+=d;x.clearRect(0,0,W,H);
+    if(cohetes&&t>prox&&t<DUR-1.6){prox=t+.45;const cx=W*(.1+Math.random()*.8),cy=H*(.1+Math.random()*.4),c=LUZ[Math.floor(Math.random()*5)];for(let i=0;i<64;i++){const g=i/64*Math.PI*2,v=70+Math.random()*190;P.push({x:cx,y:cy,vx:Math.cos(g)*v,vy:Math.sin(g)*v,g:130,c:i%6?c:'#fff',s:0,v:1.5,m:1.5})}pita(120+Math.random()*80,.3)}
+    for(const p of P){p.v-=d;p.vy+=p.g*d;p.x+=p.vx*d;p.y+=p.vy*d;if(p.v<=0)continue;x.fillStyle=p.c;
+      if(p.s){x.save();x.translate(p.x,p.y);x.rotate(p.r+t*4);x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}else{x.globalAlpha=Math.max(0,p.v/p.m);x.beginPath();x.arc(p.x,p.y,2.4,0,7);x.fill();x.globalAlpha=1}}
+    if(t<DUR)fuego=requestAnimationFrame(paso);else apaga()};fuego=requestAnimationFrame(paso)}
+addEventListener('resize',()=>{luces();nieva(!S)});
+// reloj de campanario que rodea el tiempo del rosco
+const TORRE=(()=>{let r='';for(let i=0;i<60;i++){const g=i*Math.PI/30,l=i%5?19.4:18.4;r+=`<path d="M${50+l*Math.sin(g)} ${51-l*Math.cos(g)}L${50+20.2*Math.sin(g)} ${51-20.2*Math.cos(g)}" stroke="${i%5?'#64748b':'#facc15'}" stroke-width="${i%5?.3:.7}"/>`}
+  return q=>`<svg class="torre" viewBox="0 0 100 100" aria-hidden="true"><path d="M27 29H73V75H27Z" fill="#3b2a24" stroke="#7c5a45" stroke-width=".6"/><path d="M50 16.500L77 31H23Z" fill="#7f1d1d" stroke="#b45309" stroke-width=".6"/><path d="M50 16.500L77 31L73 30.500Q69 32.500 66 29.500Q62 31 59 27Q55 28 50 22.500Q45 28 41 27Q38 31 34 29.500Q31 32.500 27 30.500L23 31Z" fill="#f1f5f9"/><g class="camp"><path d="M47 28Q48 27 48 25Q48 22.500 50 22.500Q52 22.500 52 25Q52 27 53 28Z" fill="#facc15" stroke="#854d0e" stroke-width=".3"/><circle cx="50" cy="28.600" r=".8" fill="#854d0e"/></g><circle cx="50" cy="51" r="21" fill="#0b1224" stroke="#facc15" stroke-width="1"/>${r}<g fill="#facc15" font-size="4" font-family="Georgia,serif" text-anchor="middle"><text x="50" y="37">XII</text><text x="50" y="68">VI</text></g><g id="aguja" transform="rotate(${q} 50 51)"><path d="M50 30.400L51.300 35H48.700Z" fill="#f87171"/></g></svg>`})();
+const giro=q=>((60-q%60)%60)*6;
+// paisaje de la partida: se dibuja una sola vez
+function paisaje(W,H){const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d'),g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1330');g.addColorStop(1,'#24406b');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#cbd5e1';for(let i=0;i<60;i++){x.globalAlpha=.25+(i%4)*.12;x.fillRect((i*197)%W,(i*83)%300+50,2,2)}x.globalAlpha=1;
+  x.fillStyle='#fef3c7';x.beginPath();x.arc(830,115,34,-2.2,1.2);x.quadraticCurveTo(848,104,810,87.5);x.fill();
+  const loma=(c,y,a,f)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=10)x.lineTo(i,y+Math.sin(i/f+a)*22);x.lineTo(W,H);x.fill()};
+  const arbol=(a,b,s)=>{x.fillStyle='#4a2f20';x.fillRect(a-6*s,b-14*s,12*s,16*s);for(let i=0;i<3;i++){const y=b-12*s-i*34*s,w=(52-i*12)*s;x.fillStyle='#14532d';x.beginPath();x.moveTo(a-w,y);x.lineTo(a+w,y);x.lineTo(a,y-56*s);x.fill();x.strokeStyle='#dbeafe';x.lineWidth=3*s;x.beginPath();x.moveTo(a-w,y);x.lineTo(a+w,y);x.stroke();
+      for(let j=0;j<4-i;j++){x.fillStyle=LUZ[(i+j)%5];x.beginPath();x.arc(a+(j-(3-i)/2)*20*s,y-10*s,3.6*s,0,7);x.fill()}}
+    x.fillStyle='#facc15';x.beginPath();for(let i=0;i<10;i++){const r=(i%2?5:12)*s,u=i*Math.PI/5-Math.PI/2;x.lineTo(a+Math.cos(u)*r,b-138*s+Math.sin(u)*r)}x.fill()};
+  loma('#35527f',455,0,120);arbol(90,470,.8);arbol(300,488,.6);arbol(690,486,.65);arbol(880,470,.85);loma('#5b7aa8',510,2,90);loma('#a9bdd9',566,1,140);return k}
+
+// cronómetro por fases: sirve al profesor para saber cuánto se tarda
+let ult=performance.now();
+setInterval(()=>{const a=performance.now(),d=Math.min(3,(a-ult)/1000);ult=a;if(!S)return;
+  if(S.fase==='taller'){if(S.ej<EJ.length)S.t.ej[S.ej]+=d;else if(S.reto!=null)S.t.ret[S.reto]+=d;else S.t.resumen+=d}else if(S.fase==='rosco')S.t.rosco+=d;else if(S.fase==='partida')S.t.partida+=d;
+  if(S.fase!=='fin')guarda()},1000);
+function pinta(){apaga();corre++;clearInterval(reloj);cancelAnimationFrame(bucle);barra();scrollTo(0,0);
+  ({taller:()=>S.ej<EJ.length?taller():S.reto!=null?reto():resumen(),rosco,partida,fin})[S.fase]()}
+
+function inicio(){apaga();S=null;barra();const g=lee();
+  $('#app').innerHTML=`<div class="centro"><h1>El reto de las 12 uvas</h1><p class="sub" style="margin:10px auto;font-size:20px">Tres niveles, uno por cada módulo del curso. En todos, primero ganas tiempo, después lo gastas en el rosco y al final juegas.</p>
+  <div class="fila3"><div class="tar" style="border-color:var(--azul)"><b>1. Taller</b>10 ejercicios. Cada uno te da 20 segundos para el rosco. Hay 3 retos extra para ganar más.</div><div class="tar" style="border-color:var(--oro)"><b>2. Rosco</b>12 preguntas, sacadas al azar de 24. Puedes cambiar tiempo por pistas u otra oportunidad.</div><div class="tar" style="border-color:var(--ver)"><b>3. Partida</b>Atrapa uvas y esquiva el carbón.</div></div>
+  <form id="f"><label for="nom">Escribe tu nombre para empezar</label><br><input class="campo" id="nom" maxlength="20" autocomplete="off" style="margin:8px 0 14px"><br><button class="btn">Empezar</button></form>
+  ${g&&g.nombre?`<p class="msg av">Hay una partida guardada de <b>${esc(g.nombre)}</b>. <button class="btn s" id="sigue">Continuar</button><br><small>Si empiezas con un nombre nuevo, se borra.</small></p>`:''}</div>`;
+  $('#nom').focus();$('#f').onsubmit=e=>{e.preventDefault();const n=$('#nom').value.trim();if(!n){$('#nom').focus();return}G={nombre:n,niv:[null,null,null]};guarda();menu()};
+  if($('#sigue'))$('#sigue').onclick=()=>{G=g;menu()}}
+const COLN=['var(--azul)','var(--oro)','var(--ver)'],FASE={taller:'En el taller',rosco:'En el rosco',partida:'En la partida',fin:'Terminado'};
+const ayuda=z=>/missing \d+ required|takes \d+ positional|positional arguments? but/.test(z.message)?'Revisa cuántos datos le pasas a la función entre paréntesis: tienen que ser tantos como sus parámetros.':/has unexpected type/.test(z.message)?(/argument 1 .*NoneType/.test(z.message)?'A connect() se le da el nombre de la función, sin paréntesis detrás.':'Ese método espera otro tipo de dato.'):AYUDA[z.t];
+const sigN=()=>{for(let k=1;k<=3;k++){const i=(N+k)%3,s=G.niv[i];if(!s||s.fase!=='fin')return i}return -1};
+const abre=n=>{pasaA(n);S=G.niv[n]||nuevo(G.nombre);while(S.t.ej.length<EJ.length)S.t.ej.push(0);guarda();pinta()};
+function menu(){apaga();corre++;clearInterval(reloj);cancelAnimationFrame(bucle);S=null;barra();scrollTo(0,0);const sig=G.niv.findIndex(s=>!s||s.fase!=='fin');
+  $('#app').innerHTML=`<div class="centro" style="max-width:1000px"><h1>Hola, ${esc(G.nombre)}</h1><p class="sub" style="font-size:20px;margin:10px auto">Total de los tres niveles: <b style="color:var(--oro)">${granTotal()} puntos</b></p><div class="fila3">${NIV.map((v,i)=>{const s=G.niv[i],[m,t]=v.tema.split(': ');return`<div class="tar niv" style="border-color:${COLN[i]}"><b>Nivel ${i+1}</b><span><strong>${m}</strong><br>${t}</span><span class="sub" style="margin:0">${s?`${FASE[s.fase]} · ${s.tot} puntos`:'Sin empezar'}</span><button class="btn ${i===sig?'':'s'}" data-n="${i}">${!s?'Empezar':s.fase==='fin'?'Ver resultado':'Continuar'}</button></div>`}).join('')}</div>${sig<0?'<p class="msg ok"><b>¡Has terminado los tres niveles! Feliz año nuevo.</b></p>':''}</div>`;
+  document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>abre(+b.dataset.n));if(sig<0)fiesta(true);if(sig>=0)document.querySelector(`[data-n="${sig}"]`).focus({preventScroll:true})}
+
+// ---------------- TALLER
+const clase=l=>{l=sin(l);return l.startsWith('print')?'c-p':/^(if|elif|else|while|for|break)\b/.test(l)?'c-c':/^(def|return|import|from|sleep)\b/.test(l)?'c-f':/input\(/.test(l)?'c-i':'c-v'};
+function prepara(){const e=EJ[S.ej],P=piezasDe(e);S.piezas=P;S.fallos=0;S.hecho=false;S.sg=null;
+  if(e.sang){S.prog=e.sol.map(()=>'f');S.sg=e.sol.map(()=>0);S.orden=[];guarda();return}
+  if(e.ini){S.prog=e.ini.map((l,i)=>i);S.orden=baraja(P.map((_,i)=>i))}
+  else{S.prog=e.sol.map((l,i)=>e.fijas.includes(i)?'f':null);do{S.orden=baraja(P.map((_,i)=>i))}while(S.orden.every((v,i)=>v===i))}guarda()}
+function taller(){if(EJ[S.ej].esp){especial();return}if(!S.piezas)prepara();const e=EJ[S.ej];
+  const ej=ejecuta(e.sol,conMapa(e.pr[0]),opc(e,0)).sal.map(x=>x.k==='p'?esc(x.v):esc(x.p)+`<span class="u">${esc(x.v)}</span>`).join('\n');
+  $('#app').innerHTML=`<h2>Ejercicio ${S.ej+1} de ${EJ.length} · ${e.t}</h2><p class="sub">${e.d}</p><div class="dos"><div><div class="panel ${e.sol.length>8?'largo':''}"><h3>Tu programa</h3><div id="prog"></div></div><div class="acc"><button class="btn" id="ok">Comprobar</button><span class="sub" style="margin:0">Primer intento: 200 puntos · segundo: 120 · tercero o más: 40</span></div><div id="res" aria-live="polite"></div></div>
+  <div>${e.sang?'':'<div class="panel" style="margin-bottom:12px"><h3>Bloques: arrástralos o haz clic</h3><div class="pila" id="pila"></div></div>'}<div class="panel"><h3>Ejemplo de cómo tiene que quedar${e.az?' (los números al azar cambian cada vez)':''}${/input/.test(e.sol.join())?'. En azul, lo que escribe el usuario':''}</h3><div class="cons">${ej}</div></div></div></div>`;
+  $('#ok').onclick=comprueba;bloques();if(S.hecho)superado()}
+function bloques(linea){const e=EJ[S.ej],b=(i)=>`<button class="blq ${clase(S.piezas[i])}" data-i="${i}" ${S.hecho?'disabled':''}>${esc(S.piezas[i])}</button>`;
+  const ind=k=>S.sg?S.sg[k]:sangria(e.sol[k]),mg=k=>`style="margin-left:${ind(k)*30}px"`;
+  $('#prog').innerHTML=S.prog.map((p,k)=>`<div class="linea ${linea===k+1?'mal':''}"><i>${k+1}</i>${S.sg?`<span class="sg"><button data-k="${k}" data-d="-1" aria-label="Línea ${k+1}: quitar sangría" ${S.hecho||S.sg[k]<1?'disabled':''}>◀</button><button data-k="${k}" data-d="1" aria-label="Línea ${k+1}: poner sangría" ${S.hecho||S.sg[k]>3?'disabled':''}>▶</button></span>`:''}${p==='f'?`<span class="blq fijo ${clase(e.sol[k])}" ${mg(k)}>${esc(sin(e.sol[k]))}</span>`:`<div class="hueco ${p==null?'':'lleno'}" data-k="${k}" ${mg(k)}>${p==null?'':b(p)}</div>`}</div>`).join('');
+  if($('#pila'))$('#pila').innerHTML=S.orden.filter(i=>!S.prog.includes(i)).map(b).join('')||'<span class="sub">No quedan bloques.</span>';
+  document.querySelectorAll('.sg button').forEach(x=>x.onclick=()=>{const k=+x.dataset.k,d=x.dataset.d;S.sg[k]+=+d;cambia();const o=document.querySelector(`.sg button[data-k="${k}"][data-d="${d}"]`);(o.disabled?document.querySelector(`.sg button[data-k="${k}"]:not(:disabled)`):o).focus({preventScroll:true})});
+  document.querySelectorAll('button.blq').forEach(x=>{x.onpointerdown=agarra;x.onclick=ev=>{if(ev.detail===0)pulsa(+x.dataset.i)}})}
+function pulsa(i){const k=S.prog.indexOf(i);if(k>=0)S.prog[k]=null;else{const h=S.prog.indexOf(null);if(h<0){avisa('No hay huecos libres: quita antes un bloque del programa.');return}S.prog[h]=i}
+  cambia();const b=document.querySelector(`button.blq[data-i="${i}"]`);if(b)b.focus({preventScroll:true})}
+function cambia(){corre++;$('#res').innerHTML='';pita(600,.08);bloques();guarda()}
+function agarra(ev){if(S.hecho||ev.button)return;const o=ev.currentTarget,i=+o.dataset.i,x0=ev.clientX,y0=ev.clientY,r=o.getBoundingClientRect();let v=null,dest=null;
+  const mira=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&(t.closest('.hueco')||t.closest('.linea')?.querySelector('.hueco')||t.closest('.pila')||t.closest('.panel')?.querySelector('.pila'))};
+  const mueve=e=>{if(!v){if(Math.hypot(e.clientX-x0,e.clientY-y0)<6)return;v=o.cloneNode(true);v.classList.add('vuela');v.style.width=r.width+1+'px';document.body.append(v);o.style.opacity=.3}
+    v.style.left=r.left+e.clientX-x0+'px';v.style.top=r.top+e.clientY-y0+'px';dest?.classList.remove('sobre');dest=mira(e);dest?.classList.add('sobre')};
+  const quita=()=>{removeEventListener('pointermove',mueve);removeEventListener('pointerup',suelta);removeEventListener('pointercancel',cancela);v?.remove();dest?.classList.remove('sobre');o.style.opacity=''};
+  const cancela=()=>quita();
+  const suelta=e=>{const movido=!!v;if(movido)dest=mira(e);const d=dest;quita();if(!movido){pulsa(i);return}if(!d)return;
+    const k=S.prog.indexOf(i);if(d.classList.contains('pila')){if(k>=0){S.prog[k]=null;cambia()}return}
+    const n=+d.dataset.k,antes=S.prog[n];if(k>=0)S.prog[k]=antes;S.prog[n]=i;cambia()};
+  addEventListener('pointermove',mueve);addEventListener('pointerup',suelta);addEventListener('pointercancel',cancela)}
+const avisa=t=>{$('#res').innerHTML=`<div class="msg av">${t}</div>`};
+let corre=0;
+const LIMITE=15;
+// texto de la consola con las k primeras líneas; al final, el error o la pregunta que espera respuesta
+function pantalla(r,k,fin){const inf=r.err&&r.err.inf,s=r.sal.slice(0,inf?Math.min(k,8):k),cola=fin&&(r.err||r.falta!=null);
+  return`<div class="cons" id="pan" style="margin-top:12px">${s.map(x=>x.k==='p'?esc(x.v):esc(x.p)+`<span class="u">${esc(x.v)}</span>`).join('\n')}${inf&&r.sal.length>8?'\n…':''}${s.length&&cola?'\n':''}${fin&&r.err?`<span class="e">Línea ${r.linea}${r.err.t==='Juego'?'':' · '+r.err.t}: ${esc(r.err.message)}</span>`:''}${fin&&r.falta!=null?`${esc(r.falta)}<form id="fi"><input id="en" autocomplete="off" aria-label="Respuesta"> <button class="btn s">Intro</button></form>`:''}</div>`}
+// ejecuta el programa del alumno pidiéndole los datos; al terminar llama a fin(resultado)
+function prueba(lin,op,tope,R,vivo,fin){const resp=[],t0=Date.now()/1000,az=Array.from({length:60},Math.random);let visto=0,pausas=0;
+  const pon=x=>{R.innerHTML=x;const p=$('#pan');p.scrollTop=p.scrollHeight};
+  const paso=()=>{if(!vivo())return;let k=0;const r=ejecuta(lin,p=>{if(k<resp.length)return resp[k++];if(k>=tope)throw juego(tope===LIMITE?'El programa pide datos sin parar. Revisa cuándo termina el ciclo.':'El programa pide más datos de los que dice el enunciado.');throw new Falta(p)},{...op,azar:az,t0});
+    const acaba=()=>{visto=r.sal.length;pausas=r.dur;pon(pantalla(r,visto,true));if(r.falta==null){fin(r);return}
+      $('#en').focus();$('#fi').onsubmit=ev=>{ev.preventDefault();resp.push({v:$('#en').value,t:Date.now()/1000-t0});paso()}};
+    if(r.dur<=pausas||(r.err&&r.err.inf)){acaba();return}
+    const prisa=Math.min(1,8/(r.dur-pausas));let T=pausas;        // como mucho, 8 segundos de espera
+    const trozo=()=>{if(!vivo())return;pon(pantalla(r,r.sal.filter(x=>x.t<=T).length,false));const s=r.sal.find(x=>x.t>T),n=s?s.t:r.dur;if(n<=T){acaba();return}setTimeout(()=>{T=n;trozo()},(n-T)*prisa*1000)};trozo()};
+  paso()}
+const AYUDA={NameError:'Usas una variable que todavía no existe. ¿Está creada en una línea anterior? ¿Le faltan comillas a un texto?',TypeError:'Estás mezclando tipos de dato que no encajan, como un texto y un número.',ValueError:'int() solo puede convertir textos que sean números enteros.',IndexError:'Pides una letra que no existe en ese texto.',SyntaxError:'La línea está mal escrita. Revisa comillas, paréntesis, signos y dos puntos.',IndentationError:'Revisa la sangría: lo que va dentro de if, else, for, while o def necesita 4 espacios más, y lo demás, ninguno de más.',Juego:'',ModuleNotFoundError:'Ese módulo no existe. Revisa el nombre.',ImportError:'Ese módulo no tiene esa función. Revisa el nombre.',UnboundLocalError:'Dentro de la función, esa variable es local y todavía no tiene valor.',ZeroDivisionError:'No se puede dividir entre 0.',AttributeError:'Ese tipo de dato no tiene ese método.'};
+function comprueba(){const e=EJ[S.ej];if(S.prog.includes(null)){avisa('Todavía quedan huecos por rellenar. Este intento no cuenta.');return}
+  if(S.sg&&S.sg.every(x=>!x)){avisa('Todavía no has movido ninguna línea. Este intento no cuenta.');return}
+  const prog=S.prog.map((p,k)=>pone(p==='f'?e.sol[k]:S.piezas[p],S.sg?S.sg[k]:sangria(e.sol[k]))),mio=++corre,R=$('#res');bloques();
+  prueba(prog,{mod:e.mod},LIMITE,R,()=>mio===corre,r=>{const mal=corrige(e,prog);
+    const otra=t=>{R.innerHTML+=`<div class="msg av">El programa está bien montado, pero ${t}. Pulsa «Comprobar» y prueba otra vez: este intento no cuenta.</div>`;R.lastElementChild.scrollIntoView({block:'nearest'})};
+    if(!mal&&r.err){otra('ha fallado por lo que has escrito al probarlo');return}
+    if(!mal&&e.juego){const v=e.valida&&e.valida(r);if(v){otra(v);return}S.datos=e.datos(r,prog);S.datos.jugador=(S.datos.jugador.trim()||S.nombre).slice(0,20)}
+    if(!mal){const p=PTS[Math.min(S.fallos,2)];S.res[S.ej]={p,n:S.fallos+1};S.hecho=true;guarda();barra();bloques();superado();bien();return}
+    S.fallos++;guarda();pita(160,.4);if(mal.err)bloques(mal.linea);
+    const ent=Object.entries(mal.m).filter(([a,b])=>b.length).map(([a,b])=>esc(a+(Array.isArray(b)?b.join(', después '):b))).join('\n');
+    R.innerHTML+=`<div class="msg no"><b>Todavía no.</b> ${mal.err?(mal.err.inf?'Mira qué tiene que cambiar en cada vuelta para que el ciclo termine.':ayuda(mal.err)||'Revisa esa línea.')+(r.err?'':` Con otros datos da error en la línea ${mal.linea}: ${esc(mal.err.message)}`):mal.di?mal.di:mal.va?`La variable <b>${mal.va}</b> debería valer ${esc(mal.esp)}, pero vale ${esc(mal.sale)}.`:`El programa funciona, pero el resultado no es el que se pide.<pre>${ent?`Si el usuario escribe:\n${ent}\n\n`:'En una de las pruebas:\n\n'}Debería salir:\n${esc(mal.esp)}\n\nY sale:\n${esc(mal.sale)}</pre>`}${S.fallos>=2?`<p style="margin:8px 0 0"><b>Pista:</b> ${e.pista}</p>`:''}</div>${S.fallos>=4?'<div class="acc"><button class="btn s" id="sal">Ver la solución y seguir (0 puntos)</button></div>':''}`;
+    if($('#sal'))$('#sal').onclick=()=>{S.res[S.ej]={p:0,n:S.fallos};S.hecho=true;
+      const libres=S.piezas.map((l,i)=>i);if(S.sg)S.sg=e.sol.map(sangria);S.prog=e.sol.map((l,k)=>{if(S.sg||e.fijas.includes(k))return'f';const j=libres.findIndex(i=>S.piezas[i]===sin(l));return libres.splice(j,1)[0]});
+      if(e.juego)S.datos={jugador:S.nombre,...e.defecto,...(e.defecto.uva==null?{prog:e.sol}:{})};guarda();barra();bloques();$('#res').innerHTML='';superado()};
+    R.lastElementChild.scrollIntoView({block:'nearest'})})}
+function superado(){const r=S.res[S.ej];$('#ok').disabled=true;
+  $('#res').insertAdjacentHTML('beforeend',`<div class="msg ${r.p?'ok':'av'}"><b>${r.p?`¡Correcto! +${r.p} puntos y +${TEJ} segundos para el rosco`:'Esta es la solución. Léela con calma antes de seguir.'}</b></div><div class="acc"><button class="btn" id="sig">${S.ej<EJ.length-1?'Siguiente ejercicio':'Terminar el taller'}</button></div>`);
+  $('#sig').onclick=()=>{S.ej++;S.piezas=null;guarda();pinta()};$('#sig').focus({preventScroll:true});$('#sig').scrollIntoView({block:'nearest'})}
+function resumen(){const n=gana(S.res),m=gana(S.resE),prox=RE.findIndex((_,i)=>!S.resE[i]);
+  const fila=(t,r)=>`<tr><td>${t}</td><td>${r.n}</td><td>${r.p}</td></tr>`;
+  $('#app').innerHTML=`<div class="centro" style="margin-top:0"><h1>¡Taller terminado!</h1><table style="margin-top:12px"><tr><th>Ejercicio</th><th>Intentos</th><th>Puntos</th></tr>${S.res.map((r,i)=>fila(`${i+1}. ${EJ[i].t}`,r)).join('')}${S.resE.map((r,i)=>r?fila(`Reto ${i+1}. ${RE[i].t}`,r):'').join('')}<tr class="tot"><td>Tiempo para el rosco</td><td colspan="2">${mmss(tRosco())}</td></tr></table>
+  ${prox>=0?`<div class="msg av" style="text-align:left"><b>Reto extra ${prox+1} de 3 · ${RE[prox].t}</b> (voluntario)<br>Aquí escribes tú el código. Si lo resuelves, ganas ${TRETO} segundos más para el rosco y hasta 200 puntos.<div class="acc"><button class="btn n" id="rx">Hacer el reto</button></div></div>`:'<p class="msg ok">Has terminado todos los retos extra.</p>'}
+  <p class="sub" style="margin:14px auto">En el rosco puedes cambiar tiempo por una pista (${CPISTA} s) o por otra oportunidad (${COTRA} s). Cuando empieces, ya no podrás volver a los retos.</p><button class="btn" id="b">Empezar el rosco</button></div>`;
+  if($('#rx'))$('#rx').onclick=()=>{S.reto=prox;S.fallos=S.falR[prox];S.hecho=false;if(!S.txt[prox])S.txt[prox]=RE[prox].ini;guarda();pinta()};
+  $('#b').onclick=()=>{S.fase='rosco';S.rosco={orden:baraja(PR.map((_,i)=>i)).slice(0,12),est:Array(12).fill(''),pis:Array(12).fill(false),otra:Array(12).fill(false),gasto:0,i:0,q:tRosco(),extra:0,fin:false};guarda();pinta()}}
+// ---------------- PRUEBAS ESPECIALES
+const ptsEsp=()=>PTS[Math.min(2,Math.floor(S.fallos/EJ[S.ej].margen))];
+function especial(){const e=EJ[S.ej];if(!S.piezas||!S.esp||S.esp.t!==e.esp){S.piezas=[];S.fallos=0;S.hecho=false;
+    S.esp=e.esp==='caja'?{t:'caja',c:e.crea(),v:['','','','']}:e.esp==='trineo'?{t:'trineo',m:0,p:[],f:0,vista:false}:{t:'traza',a:e.crea(),k:0,f:0};guarda()}
+  ({caja,trineo,traza})[e.esp](e);if(S.hecho)superado()}
+const cabeza=e=>`<h2>Ejercicio ${S.ej+1} de ${EJ.length} · ${e.t}</h2><p class="sub">${e.d}</p>`;
+const ganaEsp=p=>{S.res[S.ej]={p,n:S.fallos+1};S.hecho=true;guarda();barra()};
+const cifras=()=>S.esp.c.map(x=>salida(ejecuta(x.split('\n'),()=>'')));
+function caja(e){const Z=S.esp;
+  $('#app').innerHTML=`${cabeza(e)}<div class="dos"><div><form id="fc"><div class="caja4">${Z.c.map((x,i)=>`<div class="panel"><h3>Cifra ${i+1}</h3><pre>${esc(x)}</pre><input data-i="${i}" inputmode="numeric" autocomplete="off" aria-label="Cifra ${i+1}" ${S.hecho?'disabled':''}></div>`).join('')}</div><div class="acc"><button class="btn" id="ok">Abrir la caja</button><span class="sub" style="margin:0">Primer intento: 200 puntos · segundo: 120 · tercero o más: 40</span></div></form></div>
+  <div><svg class="fuerte ${S.hecho?'abre':''}" viewBox="0 0 300 290" role="img" aria-label="Caja fuerte"><rect x="20" y="10" width="260" height="256" rx="14" fill="#334155" stroke="#94a3b8" stroke-width="4"/><rect x="50" y="266" width="36" height="14" fill="#475569"/><rect x="214" y="266" width="36" height="14" fill="#475569"/><rect x="40" y="30" width="220" height="216" rx="8" fill="#0a1020"/><g><rect x="98" y="136" width="104" height="90" fill="#dc2626"/><rect x="142" y="136" width="16" height="90" fill="#facc15"/><rect x="90" y="118" width="120" height="24" fill="#ef4444"/><rect x="142" y="118" width="16" height="24" fill="#facc15"/><path d="M150 118C118 72 92 110 150 118C208 110 182 72 150 118" fill="none" stroke="#facc15" stroke-width="8"/></g><g class="puerta"><rect x="40" y="30" width="220" height="216" rx="8" fill="#64748b" stroke="#cbd5e1" stroke-width="3"/><rect x="72" y="52" width="156" height="50" rx="6" fill="#020617"/><text id="vis" x="150" y="88" fill="#4ade80" font-family="Consolas,monospace" font-weight="700" font-size="34" text-anchor="middle" xml:space="preserve"></text><g class="rueda"><circle cx="150" cy="176" r="46" fill="#334155" stroke="#e2e8f0" stroke-width="4"/><path d="M150 136V216M110 176H190" stroke="#e2e8f0" stroke-width="7"/><circle cx="150" cy="176" r="12" fill="#e2e8f0"/></g></g></svg><div id="res" aria-live="polite"></div></div></div>`;
+  const I=[...document.querySelectorAll('.caja4 input')],ve=()=>{$('#vis').textContent=Z.v.map(x=>x||'_').join(' ');$('.rueda').style.transform=`rotate(${Z.v.reduce((a,x)=>a+(+x||0),0)*20}deg)`};
+  I.forEach((o,i)=>{o.value=Z.v[i];o.onfocus=o.onclick=()=>o.select();o.oninput=()=>{o.value=o.value.replace(/\D/g,'').slice(-1);Z.v[i]=o.value;guarda();ve();$('#res').innerHTML='';if(o.value&&I[i+1])I[i+1].focus()}});ve();if(!S.hecho)I[0].focus({preventScroll:true});
+  const abre=()=>{I.forEach(o=>o.disabled=true);$('.fuerte').classList.add('abre');$('#res').innerHTML='';superado()};
+  $('#fc').onsubmit=ev=>{ev.preventDefault();if(S.hecho)return;if(Z.v.some(x=>!x)){avisa('Faltan cifras. Este intento no cuenta.');return}
+    const b=cifras(),n=b.filter((x,i)=>x===Z.v[i]).length;if(n===4){ganaEsp(ptsEsp());abre();bien();return}
+    S.fallos++;guarda();pita(160,.4);const cual=b.map((x,i)=>x===Z.v[i]?0:i+1).filter(Boolean);
+    $('#res').innerHTML=`<div class="msg no"><b>La caja no se abre.</b> ${n===1?'Tienes 1 cifra bien':`Tienes ${n} cifras bien`}.${S.fallos>=2?` Revisa ${cual.length>1?'las cifras':'la cifra'} ${cual.join(', ')}.<p style="margin:8px 0 0"><b>Pista:</b> ${e.pista}</p>`:''}</div>${S.fallos>=4?'<div class="acc"><button class="btn s" id="sal" type="button">Ver la solución y seguir (0 puntos)</button></div>':''}`;
+    if($('#sal'))$('#sal').onclick=()=>{Z.v=b;I.forEach((o,i)=>o.value=b[i]);ve();ganaEsp(0);abre()};$('#res').scrollIntoView({block:'nearest'})}}
+function trineo(e){const Z=S.esp,M=MAPAS[Z.m],C=60,A=M.m[0].length,B=M.m.length;let va=false;
+  const reg=(i,j)=>`<g data-r="${i},${j}" transform="translate(${i*C} ${j*C})"><rect x="14" y="24" width="32" height="26" rx="2" fill="#dc2626"/><rect x="27" y="24" width="6" height="26" fill="#facc15"/><path d="M30 24C18 8 10 22 30 24C50 22 42 8 30 24" fill="none" stroke="#facc15" stroke-width="3.500"/></g>`,arb=(i,j)=>`<g transform="translate(${i*C} ${j*C})"><rect x="26" y="46" width="8" height="9" fill="#78350f"/><path d="M30 5L46 28H14ZM30 19L50 47H10Z" fill="#166534" stroke="#dcfce7" stroke-width="1.500"/></g>`;
+  $('#app').innerHTML=`${cabeza(e)}<div class="dos"><div><div class="panel"><h3>Mapa ${Z.m+1} de 3 · La flecha amarilla indica hacia dónde mira el trineo</h3><svg class="mapa" viewBox="0 0 ${A*C} ${B*C}" role="img" aria-label="Mapa con el trineo, los regalos y los árboles">${M.m.map((f,j)=>[...f].map((z,i)=>`<rect x="${i*C+1}" y="${j*C+1}" width="${C-2}" height="${C-2}" rx="5" fill="${(i+j)%2?'#b6c8e2':'#c9d8ec'}"/>${z==='R'?reg(i,j):z==='#'?arb(i,j):''}`).join('')).join('')}<g class="tri"><rect x="-21" y="-13" width="34" height="26" rx="6" fill="#b91c1c" stroke="#450a0a" stroke-width="2"/><path d="M-22 -17H16M-22 17H16" stroke="#5b3a1e" stroke-width="4" stroke-linecap="round"/><path d="M8 -11L25 0L8 11Z" fill="#facc15" stroke="#713f12" stroke-width="1.500"/></g></svg></div><div id="res" aria-live="polite"></div></div>
+  <div><div class="panel"><h3>Órdenes: haz clic para añadirlas</h3><div class="ord" id="pal"></div></div><div class="panel" style="margin-top:12px"><h3 id="cuen"></h3><div id="lis"></div><div class="acc"><button class="btn" id="ok">¡En marcha!</button><button class="btn s" id="lim">Borrar todo</button></div><p class="sub" style="margin:10px 0 0">200 puntos con menos de 3 viajes fallidos · 120 con menos de 6 · 40 con más</p></div></div></div>`;
+  const pon=p=>{$('.tri').style.transform=`translate(${p.x*C+C/2}px,${p.y*C+C/2}px) rotate(${p.giro}deg)`;document.querySelectorAll('[data-r]').forEach(g=>g.style.opacity=p.r.includes(g.dataset.r)?1:0);document.querySelectorAll('.orden').forEach((o,i)=>o.classList.toggle('va',i+1===p.l))},ini=()=>pon(viaje(M,[]).paso[0]);
+  const TX={avanza:'avanza()',derecha:'derecha()',izquierda:'izquierda()',for:'for i in range():',if:'if hay_arbol():',else:'else:'},cl=k=>/for|if|else/.test(k)?'c-c':'c-v';
+  const camb=()=>{guarda();$('#res').innerHTML='';ini();lista()};
+  function lista(){const no=va||S.hecho,lleno=Z.p.length>=M.max;
+    $('#pal').innerHTML=['avanza','derecha','izquierda','for',...(M.con?['if','else']:[])].map(k=>`<button class="blq ${cl(k)}" data-a="${k}" ${no||lleno?'disabled':''}>${TX[k]}</button>`).join('');
+    $('#cuen').textContent=`Tu programa: ${Z.p.length} de ${M.max} líneas como máximo`;
+    $('#lis').innerHTML=Z.p.map(([k,g,n],i)=>`<div class="orden"><span class="sg"><button data-s="${i}" data-d="-1" aria-label="Línea ${i+1}: quitar sangría" ${no||g<1?'disabled':''}>◀</button><button data-s="${i}" data-d="1" aria-label="Línea ${i+1}: poner sangría" ${no||g>3?'disabled':''}>▶</button><button data-x="${i}" aria-label="Línea ${i+1}: borrar" ${no?'disabled':''}>✕</button></span><span class="blq ${cl(k)}" style="margin-left:${g*26}px">${k==='for'?`for i in range(<select data-n="${i}" aria-label="Número de vueltas" ${no?'disabled':''}>${Array.from({length:25},(_,q)=>`<option ${q+1===n?'selected':''}>${q+1}</option>`).join('')}</select>):`:TX[k]}</span></div>`).join('')||'<p class="sub" style="margin:0">Todavía no hay órdenes.</p>';
+    $('#ok').disabled=no;$('#lim').disabled=no||!Z.p.length;
+    document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a,u=Z.p.at(-1);let g=u?u[1]+(/for|if|else/.test(u[0])?1:0):0;if(k==='else'){const q=Z.p.findLast(z=>z[0]==='if');if(q)g=q[1]}Z.p.push(k==='for'?[k,g,2]:[k,g]);pita(600,.08);camb();document.querySelector(`[data-a="${k}"]`).focus({preventScroll:true})});
+    document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{Z.p[b.dataset.s][1]+=+b.dataset.d;camb()});
+    document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{Z.p.splice(b.dataset.x,1);camb()});
+    document.querySelectorAll('[data-n]').forEach(b=>b.onchange=()=>{Z.p[b.dataset.n][2]=b.selectedIndex+1;camb()})}
+  $('#lim').onclick=()=>{Z.p=[];camb()};lista();ini();
+  const marcha=()=>{if(!Z.p.length){avisa('Añade alguna orden. Este viaje no cuenta.');return}const r=viaje(M,Z.p),mio=++corre;va=true;lista();$('#res').innerHTML='';let k=0;
+    const paso=()=>{if(mio!==corre)return;if(k<r.paso.length){pon(r.paso[k++]);setTimeout(paso,260);return}va=false;lista();acaba(r)};paso()};
+  function acaba(r){const R=$('#res');
+    if(r.fin==='gana'){bien();if(Z.m<2){R.innerHTML=`<div class="msg ok"><b>¡Todos los regalos recogidos!</b></div><div class="acc"><button class="btn" id="otro">Siguiente mapa</button></div>`;va=true;lista();$('#otro').onclick=()=>{Z.m++;Z.p=[];Z.f=0;guarda();pinta()};$('#otro').focus({preventScroll:true});$('#otro').scrollIntoView({block:'nearest'});return}
+      ganaEsp(Z.vista?0:ptsEsp());lista();superado();return}
+    S.fallos++;Z.f++;guarda();pita(160,.4);
+    R.innerHTML=`<div class="msg no"><b>${r.err?`Línea ${r.linea}${r.err.t==='Juego'?'':' · '+r.err.t}.`:r.fin==='árbol'?'¡Cuidado! El trineo ha chocado con un árbol.':r.fin==='borde'?'El trineo se sale del mapa.':`El trineo se para y ${r.quedan===1?'queda 1 regalo':`quedan ${r.quedan} regalos`} por recoger.`}</b> ${r.err?(r.err.t==='SyntaxError'?'Un else necesita un if antes, en su misma sangría.':ayuda(r.err)||esc(r.err.message)):'Cambia el programa y vuelve a intentarlo.'}${Z.f>=2?`<p style="margin:8px 0 0"><b>Pista:</b> ${M.ay}</p>`:''}</div>${Z.f>=4?'<div class="acc"><button class="btn s" id="sal">Ver la solución de este mapa (la prueba valdrá 0 puntos)</button></div>':''}`;
+    if($('#sal'))$('#sal').onclick=()=>{Z.vista=true;Z.p=M.sol.map(x=>[...x]);guarda();lista();marcha()};R.scrollIntoView({block:'nearest'})}
+  $('#ok').onclick=marcha}
+function traza(e){const Z=S.esp,P=e.pasos(Z.a),cod=e.cod(Z.a),V={uvas:Z.a},fuera=new Set();
+  for(let k=0;k<Z.k;k++){const[,v,x,,sale]=P[k];if(v!=='pantalla'){V[v]=x;fuera.delete(v)}if(v==='n'){delete V.r;fuera.clear()}if(sale){fuera.add('n');fuera.add('r')}}
+  const fin=Z.k>=P.length,[l,v,x,ex]=P[Math.min(Z.k,P.length-1)],ult=Z.k?P[Z.k-1][1]:'uvas';
+  $('#app').innerHTML=`${cabeza(e)}<div class="dos"><div class="panel"><h3>Programa · La línea amarilla es la que se está ejecutando</h3><div class="traza">${cod.map((t,i)=>`<div class="${!fin&&i+1===l?'va':''}"><i>${i+1}</i>${esc(t)}</div>`).join('')}</div></div>
+  <div><div class="panel"><h3>Memoria del ordenador</h3><div class="vars">${Object.entries(V).map(([n,q])=>`<div class="${fuera.has(n)?'no':n===ult?'cam':''}">${n}<b>${fuera.has(n)?'–':q}</b></div>`).join('')}</div>${fuera.size?'<p class="sub" style="margin:8px 0 0">n y r eran locales: al terminar la función, han desaparecido.</p>':''}</div>
+  <div class="panel" style="margin-top:12px"><h3>Paso ${Math.min(Z.k+1,P.length)} de ${P.length}</h3>${fin?`<div class="cons">${P.at(-1)[2]}</div>`:`<form id="ft"><label for="vt" style="font-size:20px">${v==='pantalla'?'Línea 9: ¿qué se imprime en la pantalla?':`Línea ${l}: ¿cuánto vale <b>${v}</b> ahora?`}</label><div class="acc"><input class="campo" id="vt" autocomplete="off" inputmode="numeric" style="width:120px;font:700 24px Consolas,monospace"><button class="btn" id="ok">Siguiente paso</button></div></form>`}<p class="sub" style="margin:10px 0 0">200 puntos con 1 fallo como mucho · 120 con 2 o 3 · 40 con más</p></div><div id="res" aria-live="polite"></div></div></div>`;
+  if(fin){$('.panel').insertAdjacentHTML('beforeend','<button id="ok" hidden></button>');return}
+  $('#vt').focus({preventScroll:true});$('#ft').onsubmit=ev=>{ev.preventDefault();const s=limpia($('#vt').value);if(!s){avisa('Escribe un valor. Este intento no cuenta.');return}
+    const sigue=()=>{Z.k++;Z.f=0;if(Z.k>=P.length){ganaEsp(ptsEsp());bien()}guarda();traza(e);if(S.hecho)superado()};
+    if(s===String(x)){pita(700,.1);sigue();return}
+    S.fallos++;Z.f++;guarda();pita(160,.4);if(Z.f<2){$('#res').innerHTML=`<div class="msg no"><b>No es ${esc(s.slice(0,20))}.</b> Mira la línea amarilla y la memoria, y prueba otra vez.</div>`;$('#vt').select();return}
+    $('#ok').disabled=$('#vt').disabled=true;$('#res').innerHTML=`<div class="msg av"><b>Era ${x}.</b> ${ex}</div><div class="acc"><button class="btn" id="en2">Entendido</button></div>`;$('#en2').onclick=sigue;$('#en2').focus()}}
+// ---------------- RETOS EXTRA
+function reto(){const e=RE[S.reto],[d,v]=e.pr[0];let mio=0;
+  $('#app').innerHTML=`<h2>Reto extra ${S.reto+1} de 3 · ${e.t}</h2><p class="sub">${e.d}</p><div class="dos"><div><div class="panel"><h3><label for="cod">Escribe aquí tu programa</label></h3><textarea id="cod" class="cons" spellcheck="false" autocapitalize="off" rows="10" style="width:100%;color:var(--tx);font-size:18px;resize:vertical;white-space:pre;overflow:auto"></textarea></div>
+  <div class="acc"><button class="btn" id="ok">Comprobar</button><button class="btn s" id="dej">Volver sin terminar</button></div></div>
+  <div><div class="panel"><h3>Ejemplo</h3><div class="cons">${e.ejm||`Si se escribe: <span class="u">${d.map(esc).join('</span> y después <span class="u">')}</span>\nTiene que salir: ${v.map(esc).join(' y ')}`}</div><p class="sub" style="margin:8px 0 0">Puedes añadir el texto que quieras alrededor del resultado.</p></div>${Object.entries(e.mod||{}).map(([n,l])=>`<div class="panel" style="margin-top:12px"><h3>Módulo ${n}.py (ya está hecho)</h3><div class="cons">${esc(l.join('\n'))}</div></div>`).join('')}<div id="res" aria-live="polite"></div></div></div>`;
+  const c=$('#cod');c.value=S.txt[S.reto];c.oninput=()=>{S.txt[S.reto]=c.value;mio++;corre++;if(!S.hecho)$('#res').innerHTML=''};c.focus();c.setSelectionRange(c.value.length,c.value.length);
+  // Tab pone 4 espacios, Intro mantiene la sangría y Retroceso la quita entera (Escape y después Tab para salir del cuadro)
+  let libre=false;c.onblur=()=>{libre=false};c.onkeydown=ev=>{if(c.readOnly)return;if(ev.key==='Escape'){libre=true;return}const i=c.selectionStart,j=c.selectionEnd,ini=c.value.lastIndexOf('\n',i-1)+1,an=c.value.slice(ini,i);
+    const mete=t=>{ev.preventDefault();if(!document.execCommand('insertText',false,t)){c.setRangeText(t,i,j,'end');c.oninput()}};
+    if(ev.key==='Tab'&&!libre){if(ev.shiftKey){ev.preventDefault();const q=/^ {1,4}/.exec(c.value.slice(ini));if(q){c.setRangeText('',ini,ini+q[0].length,'preserve');c.oninput()}}else mete('    ')}
+    else if(ev.key==='Enter'&&!ev.ctrlKey&&!ev.metaKey){const s=/^ */.exec(an)[0]+(/:\s*(#.*)?$/.test(an)?'    ':'');if(s)mete('\n'+s)}
+    else if(ev.key==='Backspace'&&i===j&&/^( {4})+$/.test(an)){ev.preventDefault();c.setRangeText('',i-4,i,'end');c.oninput()}};
+  $('#dej').onclick=()=>{S.falR[S.reto]=S.fallos;S.reto=null;guarda();pinta()};
+  const gane=()=>{const r=S.resE[S.reto];$('#ok').disabled=$('#dej').disabled=c.readOnly=true;$('#res').insertAdjacentHTML('beforeend',`<div class="msg ${r.p?'ok':'av'}"><b>${r.p?`¡Correcto! +${r.p} puntos y +${TRETO} segundos para el rosco`:'Esta es una solución. Léela con calma antes de seguir.'}</b></div><div class="acc"><button class="btn" id="sig">Continuar</button></div>`);$('#sig').onclick=()=>{S.reto=null;guarda();pinta()};$('#sig').focus()};
+  if(S.hecho){gane();return}
+  $('#ok').onclick=()=>{const lin=c.value.replace(/\r/g,'').split('\n'),yo=++mio,R=$('#res');
+    if(lin.join('\n').trim()===e.ini.trim()){avisa('Todavía no has escrito nada. Este intento no cuenta.');return}
+    corre++;prueba(lin,{mod:e.mod},e.libre?LIMITE:d.length,R,()=>yo===mio&&document.contains(R),r=>{
+      const mal=corrigeReto(e,lin);
+      if(!mal&&r.err){R.innerHTML+='<div class="msg av">El programa está bien, pero ha fallado por lo que has escrito al probarlo. Pulsa «Comprobar» otra vez: este intento no cuenta.</div>';return}
+      if(!mal){S.resE[S.reto]={p:PTS[Math.min(S.fallos,2)],n:S.fallos+1};S.hecho=true;guarda();barra();gane();bien();return}
+      const gratis=mal.err&&['Juego','SyntaxError','IndentationError'].includes(mal.err.t);if(!gratis)S.fallos++;guarda();pita(160,.4);
+      R.innerHTML+=`<div class="msg ${gratis?'av':'no'}"><b>${gratis?'Hay algo mal escrito. Este intento no cuenta.':'Todavía no.'}</b> ${mal.err?(ayuda(mal.err)||'')+(r.err?'':` Con otros datos da error en la línea ${mal.linea}: ${esc(mal.err.message)}`):mal.di?mal.di:mal.pocos?`El programa tiene que pedir ${e.libre?'los datos uno a uno, hasta el 0,':d.length===1?'un dato':d.length+' datos'} con input().`:`<pre>${mal.d.length?`Si se escribe: ${mal.d.map(esc).join(' y después ')}`:'En una de las pruebas, según el número que sale:'}\n${e.ult?'En la última línea tiene':'Tiene'} que salir: ${mal.v.map(esc).join(' y ')}\nY sale: ${esc(mal.sale)||'nada'}</pre>`}${S.fallos>=2?`<p style="margin:8px 0 0"><b>Pista:</b> ${e.pista}</p>`:''}</div>${S.fallos>=4?'<div class="acc"><button class="btn s" id="sal">Ver la solución (0 puntos)</button></div>':''}`;
+      if($('#sal'))$('#sal').onclick=()=>{S.resE[S.reto]={p:0,n:S.fallos};S.hecho=true;c.value=S.txt[S.reto]=e.sol.join('\n');guarda();barra();R.innerHTML='';gane()};
+      R.lastElementChild.scrollIntoView({block:'nearest'})})}}
+
+// ---------------- ROSCO
+function rosco(){const R=S.rosco;let pausa=false;
+  if(R.fin||!R.est.some(e=>!e||e==='pend')){finRosco();return}
+  if(R.est[R.i]==='ok'||R.est[R.i]==='mal')avanza();
+  $('#app').innerHTML='<div class="dos"><div id="preg"></div><div><div class="rosco" id="ro"></div><p class="sub" style="text-align:center;margin-top:10px" id="cu"></p></div></div>';
+  function avanza(){for(let k=1;k<=12;k++){const j=(R.i+k)%12;if(R.est[j]!=='ok'&&R.est[j]!=='mal'){R.i=j;return true}}return false}
+  const dib=()=>{$('#ro').innerHTML=TORRE(giro(R.q))+R.est.map((e,i)=>{const a=(i+1)*Math.PI/6-Math.PI/2;return`<span class="${i===R.i&&!pausa&&!e?'act':e}" style="left:${50+42*Math.cos(a)}%;top:${50+42*Math.sin(a)}%;${i===R.i?'outline:3px solid #fff;outline-offset:2px':''}">${e==='ok'?UVA:i+1}</span>`}).join('')+`<div><strong id="tq">${mmss(R.q)}</strong><small>tiempo</small></div>`;
+    $('#cu').innerHTML=`<b>${uvas()} ${uvas()===1?'uva':'uvas'}</b> · cada uva son 100 puntos y 3 segundos de partida`;barra()};
+  const acaba=()=>{clearInterval(reloj);R.fin=true;R.extra=R.q>0?Math.ceil(R.q):0;guarda();finRosco()};
+  const sigue=()=>{if(avanza()){pausa=false;guarda();preg()}else acaba()};
+  const paga=n=>{R.q-=n;R.gasto+=n;pita(440)};
+  // menú de canje: el reloj está parado y la pregunta, tapada
+  const canje=(tit,ops)=>{pausa=true;dib();$('#preg').innerHTML=`<div class="panel" style="border:2px solid var(--nar)"><h2>${tit}</h2><p class="sub" style="font-size:18px;color:var(--tx)">Tienes <b>${mmss(R.q)}</b>. El reloj está parado mientras decides.</p><div style="display:grid;gap:10px">${ops.map((o,i)=>`<button class="btn ${o.c?'n':'s'}" data-o="${i}" style="text-align:left;font-size:18px" ${o.c&&R.q<=o.c?'disabled':''}>${o.t}${o.c?`<br><small>${R.q<=o.c?'No te queda tiempo suficiente':`Cuesta ${o.c} s: te quedarían ${mmss(R.q-o.c)}`}</small>`:''}</button>`).join('')}</div></div>`;
+    document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>ops[+b.dataset.o].f());const h=$('#preg h2');h.tabIndex=-1;h.style.outline='none';h.focus()};
+  function preg(texto=''){const q=PR[R.orden[R.i]],n=R.i;pausa=false;dib();
+    $('#preg').innerHTML=`<h2>Pregunta ${n+1}${R.otra[n]?' · Segunda oportunidad':''}</h2><p class="sub" style="font-size:20px;color:var(--tx)">${q.p}</p><div class="cod">${esc(q.c)}</div>${R.pis[n]?`<div class="msg av" style="margin:0 0 12px"><b>Pista:</b> ${q.h}</div>`:''}<form id="fr"><input class="campo" style="max-width:none;font:22px Consolas,monospace" id="re" autocomplete="off" placeholder="Escribe tu respuesta…" aria-label="Tu respuesta"><div class="acc"><button class="btn">Responder</button><button type="button" class="btn n" id="si">Siguiente »</button>${R.pis[n]?'':`<button type="button" class="btn s" id="pi">Pista (−${CPISTA} s)</button>`}</div></form><div id="fb" aria-live="polite"></div>`;
+    $('#re').value=texto;$('#re').focus();
+    if($('#pi'))$('#pi').onclick=()=>{const t=$('#re').value;canje('¿Cambias tiempo por una pista?',[{t:'Sí, quiero la pista',c:CPISTA,f:()=>{paga(CPISTA);R.pis[n]=true;guarda();preg(t)}},{t:'No, seguir sin pista',f:()=>preg(t)}])};
+    $('#si').onclick=()=>{const quedan=R.est.filter(e=>e!=='ok'&&e!=='mal').length;if(quedan<2){$('#fb').innerHTML='<div class="msg av">Es la única que te queda. ¡Inténtalo!</div>';$('#re').focus();return}R.est[n]='pend';pita(440);sigue()};
+    $('#fr').onsubmit=ev=>{ev.preventDefault();if(pausa)return;const v=$('#re').value;if(!v.trim()){$('#fb').innerHTML='<div class="msg av">Escribe una respuesta o pulsa «Siguiente».</div>';$('#re').focus();return}
+      const ok=acierta(q,v);R.est[n]=ok?'ok':'mal';pausa=true;guarda();ok?bien():pita(160,.4);
+      const corr=()=>{pausa=true;dib();if(ok)$('.camp').classList.add('toca');$('#preg').innerHTML=`<h2>Pregunta ${n+1}</h2><p class="sub" style="font-size:20px;color:var(--tx)">${q.p}</p><div class="cod">${esc(q.c)}</div><div class="msg ${ok?'ok':'no'}"><b>${ok?'¡Correcto! Una uva más y +100 puntos':'La respuesta era: '+esc(q.r[0])}</b><br>${q.e}<br><small>El tiempo está parado mientras lees esto.</small></div><div class="acc"><button type="button" class="btn" id="co">Continuar</button></div>`;$('#co').onclick=sigue;$('#co').focus()};
+      if(ok||R.otra[n]||R.q<=COTRA){corr();return}
+      const otra=(c,p)=>()=>{paga(c);R.otra[n]=true;if(p)R.pis[n]=true;R.est[n]='';guarda();preg()};
+      const ops=[{t:'Otra oportunidad',c:COTRA,f:otra(COTRA)}];if(!R.pis[n])ops.push({t:'Otra oportunidad con pista',c:COTRA+CPISTA,f:otra(COTRA+CPISTA,true)});
+      ops.push({t:'No, ver la respuesta y seguir',f:corr});canje(`«${esc(v.trim().slice(0,30))}» no es correcto`,ops)}}
+  preg();let a=performance.now();
+  reloj=setInterval(()=>{const b=performance.now(),d=(b-a)/1000;a=b;if(pausa)return;R.q=Math.max(0,R.q-d);const t=$('#tq');if(t){t.textContent=mmss(R.q);t.style.color=R.q<20?'#fca5a5':'';$('#aguja').setAttribute('transform',`rotate(${giro(R.q)} 50 51)`)}if(R.q<=0)acaba()},200)}
+function finRosco(){const n=uvas();barra();
+  $('#app').innerHTML=`<div class="centro"><h1>¡Rosco terminado!</h1><table style="margin-top:24px"><tr><td>Uvas</td><td>${n} de 12</td></tr><tr><td>Puntos por aciertos</td><td>${n*100}</td></tr><tr><td>Tiempo cambiado por pistas y oportunidades</td><td>${S.rosco.gasto} s</td></tr><tr><td>Puntos por segundos que han sobrado</td><td>${S.rosco.extra}</td></tr><tr class="tot"><td>Tiempo de partida</td><td>30 s + ${n} × 3 s = ${30+3*n} s</td></tr></table><div class="acc" style="justify-content:center;margin-top:20px"><button class="btn" id="b">Ir a la partida</button></div></div>`;
+  $('#b').onclick=()=>{S.fase='partida';guarda();pinta()};$('#b').focus()}
+
+// ---------------- PARTIDA
+function partida(){const D=S.datos,W=960,H=600,DUR=30+3*uvas();
+  const P3=D.prog?ejecuta(D.prog,()=>D.jugador):null,val=t=>P3?nv(P3.llama('valor',[t==='carbon'?'carbón':t])):t==='carbon'?D.carbon:D.uva,caida=D.caida||260;
+  $('#app').innerHTML=`<canvas id="c" width="${W}" height="${H}" aria-label="Juego: atrapa las uvas con las flechas"></canvas><div class="tac"><button class="btn s" id="iz" aria-label="Izquierda">◀</button><button class="btn" id="go">¡Jugar!</button><button class="btn s" id="de" aria-label="Derecha">▶</button></div><p class="sub" style="text-align:center;margin:10px auto">Flechas ← y → · ${P3?'Uva: +10 · Uva dorada: de +20 a +40, al azar · Carbón: −5 · Los puntos los da tu función valor()':`Uva: +${D.uva} · Carbón: −${-D.carbon} · ${D.modo?`Modo ${D.modo}`:`El cesto avanza ${D.pixeles} píxeles cada vez`} (lo has programado tú)`}</p>`;
+  const x=$('#c').getContext('2d'),T={};let cx=W/2,ob=[],fl=[],p=0,q=DUR,sale=0,paso=0,ant=0,cta=0,on=false;
+  const bola=(a,b,r,c,o)=>{x.beginPath();x.arc(a,b,r,0,7);x.fillStyle=c;x.fill();if(o){x.strokeStyle=o;x.lineWidth=2;x.stroke()}};
+  const uva=(a,b,oro)=>{x.strokeStyle='#4ade80';x.lineWidth=4;x.beginPath();x.moveTo(a,b-14);x.lineTo(a,b-28);x.stroke();[3,2,1].forEach((n,f)=>{for(let j=0;j<n;j++)bola(a+(j-(n-1)/2)*15,b+(f-1)*13,8,oro?'#facc15':'#c45cf5',oro?'#713f12':'#2a0f3d')})};
+  const tx=(s,a,b,t,c,al='left')=>{x.font=`700 ${t}px "Segoe UI",sans-serif`;x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b)};
+  const FON=paisaje(W,H),CO=Array.from({length:QUIETO?0:55},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2}));
+  const gorro=()=>{x.save();x.translate(cx-46,H-64);x.rotate(-.3);x.fillStyle='#dc2626';x.beginPath();x.moveTo(-19,0);x.quadraticCurveTo(-12,-34,16,-32);x.quadraticCurveTo(8,-18,19,0);x.fill();x.fillStyle='#f8fafc';x.beginPath();x.roundRect(-22,-5,44,10,5);x.fill();x.beginPath();x.arc(18,-32,6,0,7);x.fill();x.restore()};
+  function dib(){x.drawImage(FON,0,0);x.fillStyle='#e2e8f0';x.globalAlpha=.55;for(const o of CO){x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill()}x.globalAlpha=1;for(const o of ob)o.u!=='carbon'?uva(o.x,o.y,o.u==='dorada'):(bola(o.x,o.y,20,'#111827','#f8fafc'));
+    x.fillStyle='#b45309';x.strokeStyle='#fdba74';x.lineWidth=2;x.beginPath();x.moveTo(cx-55,H-62);x.lineTo(cx+55,H-62);x.lineTo(cx+40,H-12);x.lineTo(cx-40,H-12);x.closePath();x.fill();x.stroke();gorro();
+    for(const f of fl){x.globalAlpha=Math.max(0,f.t);tx((f.v>0?'+':'')+f.v,f.x,H-80-60*(1-f.t),28,f.v>0?'#4ade80':'#f87171','center');x.globalAlpha=1}
+    tx(D.jugador,20,36,24,'#f1f5f9');tx('Puntos: '+p,W/2,36,26,'#facc15','center');tx(Math.ceil(q)+' s',W-20,36,26,q<10?'#fca5a5':'#38bdf8','right');
+    if(cta>0)tx(Math.ceil(cta),W/2,H/2,110,'#facc15','center')}
+  function ciclo(a){if(!on)return;const d=Math.min(.05,(a-ant)/1000);ant=a;for(const o of CO){o.y+=(20+o.r*14)*d;if(o.y>H){o.y=-4;o.x=Math.random()*W}}
+    if(cta>0)cta-=d;else{q-=d;paso+=d;while(paso>=1/30){paso-=1/30;if(T.i)cx-=D.pixeles;if(T.d)cx+=D.pixeles;cx=Math.min(W-55,Math.max(55,cx))}
+      sale-=d;if(sale<=0&&q>1.5){sale=.5;const z=Math.random();ob.push({x:50+Math.random()*(W-100),y:-20,u:z<.28?'carbon':P3&&z>.88?'dorada':'uva'})}
+      for(const o of ob){const y=o.y;o.y+=caida*d;if(y<H-50&&o.y>=H-72&&Math.abs(o.x-cx)<60){o.z=1;const v=val(o.u);p+=v;fl.push({x:o.x,v,t:1});pita(v>0?880:200,.12)}}
+      ob=ob.filter(o=>!o.z&&o.y<H+30);fl.forEach(f=>f.t-=d*1.4);fl=fl.filter(f=>f.t>0)}
+    if(q<=0){q=0;on=false;dib();S.partidas.push(p);guarda();barra();final();return}dib();bucle=requestAnimationFrame(ciclo)}
+  const tecla=(e,v)=>{const k={ArrowLeft:'i',a:'i',A:'i',ArrowRight:'d',d:'d',D:'d'}[e.key];if(k&&$('#c')){T[k]=v;e.preventDefault()}};
+  onkeydown=e=>tecla(e,true);onkeyup=e=>tecla(e,false);onblur=()=>{T.i=T.d=false};
+  for(const[b,k]of[['#iz','i'],['#de','d']]){$(b).onpointerdown=()=>T[k]=true;$(b).onpointerup=$(b).onpointerleave=()=>T[k]=false}
+  const arranca=()=>{if(on)return;cx=W/2;ob=[];fl=[];p=0;q=DUR;sale=0;cta=3;on=true;ant=performance.now();$('#go').disabled=true;$('#go').blur();$('#fp')?.remove();bucle=requestAnimationFrame(ciclo)};
+  function final(){const m=pPartida();$('#go').disabled=false;$('#go').textContent='Repetir';
+    $('#app').insertAdjacentHTML('beforeend',`<div class="msg ok" id="fp" style="text-align:center;font-size:20px"><b>${p} puntos</b>${S.partidas.length>1?` · Tu mejor partida: ${m}`:''}. Puedes repetir: solo cuenta la mejor. <button class="btn" id="ve">Ver mi resultado</button></div>`);
+    $('#ve').onclick=()=>{S.fase='fin';guarda();pinta()};$('#fp').scrollIntoView({block:'nearest'})}
+  $('#go').onclick=arranca;dib();$('#go').focus({preventScroll:true});
+  if(S.partidas.length){p=pPartida();final();p=0}}
+
+// ---------------- FINAL
+function fin(){bien();fiesta(false);const t=S.t,tt=[...t.ej,...t.ret].reduce((a,b)=>a+b,0)+t.resumen,todo=tt+t.rosco+t.partida;
+  const filas=[['Taller'+(S.resE.some(Boolean)?' y retos extra ('+gana(S.resE)+')':''),tt,pTaller()],['Rosco ('+uvas()+' uvas)',t.rosco,pRosco()],['Partida (la mejor de '+S.partidas.length+')',t.partida,pPartida()]];
+  $('#app').innerHTML=`<div class="centro"><h1>¡Bien hecho, ${esc(S.nombre)}!</h1><table style="margin-top:22px"><tr><th>Nivel ${N+1}</th><th>Tiempo</th><th>Puntos</th></tr>${filas.map(f=>`<tr><td>${f[0]}</td><td>${mmss(f[1])}</td><td>${f[2]}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${mmss(todo)}</td><td>${total()}</td></tr></table>
+  <details style="text-align:left"><summary>Tiempo de cada ejercicio (para el profesor)</summary><table>${t.ej.map((s,i)=>!S.res[i]?'':`<tr><td>${i+1}. ${EJ[i].t}</td><td>${mmss(s)}</td><td>${S.res[i].n} ${S.res[i].n===1?'intento':'intentos'}</td></tr>`).join('')}${S.resE.map((r,i)=>r?`<tr><td>Reto ${i+1}. ${RE[i].t}</td><td>${mmss(t.ret[i])}</td><td>${r.n} ${r.n===1?'intento':'intentos'}</td></tr>`:'').join('')}</table></details>
+  <p class="sub" style="font-size:20px;margin:16px auto 0">Total acumulado de los tres niveles: <b style="color:var(--oro)">${granTotal()} puntos</b></p><h3 style="margin:20px 0 8px">Elige nivel</h3><div class="fila3" id="elige">${NIV.map((v,i)=>{const s=i===N?S:G.niv[i],[m,t]=v.tema.split(': ');return`<div class="tar niv" style="border-color:${COLN[i]}"><b>Nivel ${i+1}</b><span><strong>${m}</strong><br>${t}</span><span class="sub" style="margin:0">${i===N?'Este nivel · ':''}${s?`${FASE[s.fase]} · ${s.tot} puntos`:'Sin empezar'}</span><button class="btn ${i===sigN()?'':'s'}" data-ir="${i}" ${i===N?'id="nx0"':''}>${i===N?'Ver otra vez el resultado':!s?'Empezar':s.fase==='fin'?'Ver resultado':'Continuar'}</button></div>`}).join('')}</div><div class="acc" style="justify-content:center;margin-top:18px"><button class="btn s" id="nx">Ver los tres niveles</button><button class="btn s" id="otra">Jugar otra partida</button><button class="btn s" id="nue">Borrar y repetir este nivel</button></div></div>`;
+  document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ir;guarda();if(i===N){scrollTo(0,0);return}abre(i)});
+  $('#otra').onclick=()=>{S.fase='partida';guarda();pinta()};
+  $('#nx').onclick=()=>{guarda();menu()};
+  $('#nue').onclick=()=>{if(confirm('Se borrarán los puntos de este nivel. ¿Repetirlo?')){G.niv[N]=null;S=null;abre(N)}}}
+inicio();
+</script>
+</body>
+</html>
